@@ -10,7 +10,9 @@
         @include('livewire.includes.datatable-search')
     </div>
 
-    @include('livewire.includes.datatable-pagecount')
+    @if (!$isDashboard)
+        @include('livewire.includes.datatable-pagecount')
+    @endif
 
     <div class="table-responsive">
         <table class="table table-centered mb-0">
@@ -56,5 +58,28 @@
         </table>
     </div>
 
-    {{ $customers->links('vendor.livewire.bootstrap') }}
+    @if ($isDashboard)
+        <div class="order-summary-table-footer">
+            <div class="rows-per-page-wrap">
+                <span>Rows per page</span>
+                <select class="form-select rows-per-page-select w-auto" wire:model.live.delay="perPage">
+                    <option value="10">10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+            </div>
+            <div class="order-summary-pagination-wrap">
+                @if ($customers->total() > 0)
+                    {{ $customers->links('vendor.livewire.bootstrap', ['scrollTo' => '.dashboard-top-customer-revenue']) }}
+                @else
+                    <div class="modern-pagination-container">
+                        <div class="modern-pagination-info">Showing <strong>0</strong> results</div>
+                    </div>
+                @endif
+            </div>
+        </div>
+    @else
+        {{ $customers->links('vendor.livewire.bootstrap') }}
+    @endif
 </div>

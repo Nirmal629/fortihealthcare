@@ -8,6 +8,15 @@
       display: block;
       margin: 0 auto;
     }
+    .iti__selected-country {
+      cursor: default !important;
+      pointer-events: none !important;
+    }
+    .iti__arrow,
+    .iti__dropdown-content,
+    .iti__country-list {
+      display: none !important;
+    }
   </style>
 <?php $__env->stopSection(); ?>
 
@@ -32,9 +41,10 @@
 <?php $component = $__componentOriginal269900abaed345884ce342681cdc99f6; ?>
 <?php unset($__componentOriginal269900abaed345884ce342681cdc99f6); ?>
 <?php endif; ?>
-  <div class="col-xl-12 col-lg-12 mb-4">
-    <div class="card h-100">
-      <div class="card-body">
+  <div class="row store-settings-page">
+    <div class="col-xl-12 col-lg-12">
+      <div class="card modern-layout-card">
+        <div class="card-body">
         <ul class="nav nav-pills bg-nav-pills mb-3">
           <li class="nav-item">
             <a href="#general" data-bs-toggle="tab" aria-expanded="true" class="nav-link rounded-0 active">
@@ -443,6 +453,7 @@
       </div>
     </div>
   </div>
+</div>
 <?php $__env->stopSection(); ?>
 <?php $__env->startSection('page-scripts'); ?>
   <script src="<?php echo e(asset('/public/backend/assetss/js/jquery.validate.min.js')); ?>"></script>
@@ -754,28 +765,39 @@
       if (!input) return;
 
       const iti = window.intlTelInput(input, {
-        initialCountry: "auto",
-        geoIpLookup: callback => {
-          fetch("https://ipapi.co/json")
-            .then(response => response.json())
-            .then(data => callback(data.country_code))
-            .catch(() => callback("in"));
-        },
-        strictMode: true,
+        allowDropdown: false,
+        initialCountry: "in",
+        onlyCountries: ["in"],
+        strictMode: false,
         loadUtils: () => import("https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.0/build/js/utils.js")
       });
+
+      const container = input.closest('.phone-input-container') || input.parentElement;
+      if (container) {
+        container.addEventListener('click', function(e) {
+          if (e.target !== input) {
+            input.focus();
+          }
+        });
+      }
 
       const form = input.closest("form");
       if (form) {
         form.addEventListener("submit", (event) => {
-          if (iti.isValidNumber()) {
+          if (iti && typeof iti.isValidNumber === 'function' && iti.isValidNumber()) {
             input.value = iti.getNumber();
           }
         });
       }
 
       jQuery.validator.addMethod(validationName, function(value, element) {
-        return this.optional(element) || iti.isValidNumber();
+        if (this.optional(element)) return true;
+        if (iti && typeof iti.isValidNumber === 'function') {
+          const valid = iti.isValidNumber();
+          if (valid === true) return true;
+        }
+        const clean = (value || '').replace(/[\s\-\(\)\.]/g, '');
+        return /^(?:(?:\+|0{0,2})91)?[6-9]\d{9}$/.test(clean) || /^\d{10}$/.test(clean);
       }, `<?php echo e(__('validation.invalid', ['attribute' => '${attributeName}'])); ?>`);
 
       return iti;

@@ -14,8 +14,8 @@
   <div class="table-responsive">
     <table class="table table-centered mb-0">
       <?php
-        $canEditGlobal = hasUserPermission('admin.users.edit');
-        $canDeleteGlobal = hasUserPermission('admin.users.delete');
+        $canEditGlobal = hasUserPermission('admin.customers.edit') || hasUserPermission('admin.users.edit');
+        $canDeleteGlobal = hasUserPermission('admin.customers.delete') || hasUserPermission('admin.users.delete');
         $loggedInAdmin = user('admin');
       ?>
       <thead>
@@ -55,8 +55,8 @@
           <!--[if BLOCK]><![endif]--><?php $__currentLoopData = $customers; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $customer): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
             <?php
               $hashedID = Hashids::encode($customer->id);
-              $canEditRow = true;
-              $canDeleteRow = true;
+              $canEditRow = $canEditGlobal;
+              $canDeleteRow = $canDeleteGlobal;
             ?>
             <tr id="row_<?php echo e($hashedID); ?>">
               <td><?php echo e($serialNumber++); ?></td>
@@ -65,6 +65,11 @@
                   <a href="<?php echo e($canEditRow ? route('admin.customers.edit', $hashedID) : 'javascript:void(0);'); ?>"
                     class="action-icon text-info <?php echo e($canEditRow ? '' : 'disabled-link'); ?>" title="Edit">
                     <i class="ri-pencil-line"></i>
+                  </a>
+                  <a href="javascript:void(0);"
+                    class="action-icon text-danger <?php echo e($canDeleteRow ? '' : 'disabled-link'); ?>" title="Remove"
+                    onclick="<?php echo e($canDeleteRow ? 'deleteRecord(' . json_encode($hashedID) . ')' : ''); ?>">
+                    <i class="ri-delete-bin-line"></i>
                   </a>
                 </div>
               </td>
@@ -123,12 +128,12 @@
 <?php $__env->startPush('component-scripts'); ?>
   <script>
     function changeStatus(id) {
-      url = `<?php echo e(route('admin.customers.edit.status', ':id')); ?>`.replace(':id', id);
+      const url = `<?php echo e(route('admin.customers.edit.status', ':id')); ?>`.replace(':id', id);
       changeStatusAjax(url, id);
     }
 
     function deleteRecord(id) {
-      url = `<?php echo e(route('admin.customers.delete', ':id')); ?>`.replace(':id', id);
+      const url = `<?php echo e(route('admin.customers.delete', ':id')); ?>`.replace(':id', id);
       deleteAjax(url);
     }
 

@@ -8,6 +8,12 @@ use App\Models\OrderProduct;
 class TopSellingProductsTable extends BaseComponent
 {
   public $filename = '';
+  public $isDashboard = false;
+
+  public function mount($isDashboard = false)
+  {
+    $this->isDashboard = (bool) $isDashboard;
+  }
 
   public $columnsWithAliases = [
     'sl' => 'Sl.',

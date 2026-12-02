@@ -1,25 +1,66 @@
 <div>
-  <div class="d-flex filter-small justify-content-end align-items-center mb-2">
-    <div class="d-flex min-250 me-2" wire:ignore>
-      <select class="form-select select2" name="module_list" id="module_list">
-        <option value="">Select Module</option>
-        @foreach ($modules as $module)
-          <option value="{{ Hashids::encode($module['id']) }}">
-            {{ $module['name'] }}</option>
-        @endforeach
-      </select>
-    </div>
-    <div class="d-flex me-2">
-      <div class="input-group input-group-text font-14 bg-white" id="reportrange" wire:ignore>
-        <i class="mdi mdi-calendar-range font-14 d-flex me-2"></i>
-        <span class=""></span>
+  <div class="d-flex filter-small justify-content-between align-items-center modules-table-toolbar">
+    <div class="modules-filter-left">
+      @include('livewire.includes.datatable-search')
+
+      <div class="d-flex min-200" wire:ignore>
+        <select class="form-select select2" name="module_list" id="module_list">
+          <option value=""></option>
+          @foreach ($modules as $module)
+            <option value="{{ Hashids::encode($module['id']) }}">
+              {{ $module['name'] }}</option>
+          @endforeach
+        </select>
+      </div>
+
+      <div class="d-flex">
+        <div class="input-group input-group-text font-14 bg-white" id="reportrange" wire:ignore>
+          <i class="mdi mdi-calendar-range font-14 d-flex me-2"></i>
+          <span class=""></span>
+        </div>
       </div>
     </div>
 
-    @include('livewire.includes.datatable-search')
+    <div class="modules-filter-right">
+      <button id="deleteBtn" class="btn btn-sm btn-danger rounded-3" style="display: none;">
+        <i class="ri-delete-bin-line me-1"></i> Delete Selected
+      </button>
 
+      @if (hasUserPermission('admin.submodules.create'))
+        <a href="{{ route('admin.submodules.create') }}" id="addBtn" class="modern-btn-primary">
+          <i class="ri-add-line"></i> Add New
+        </a>
+      @else
+        <a href="javascript:void(0);" class="modern-btn-primary disabled-link" id="addBtn">
+          <i class="ri-add-line"></i> Add New
+        </a>
+      @endif
+
+      <button type="button" class="modern-btn-outline" id="refresh" title="Refresh" wire:ignore>
+        <i class="ri-refresh-line"></i>
+      </button>
+
+      <div class="dropdown modules-more-dropdown" wire:ignore>
+        <button type="button" class="modern-btn-outline dropdown-toggle arrow-none" id="modulesMoreActions"
+          data-bs-toggle="dropdown" aria-expanded="false" title="More Options">
+          <i class="mdi mdi-dots-vertical"></i>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="modulesMoreActions">
+          @if (hasUserPermission('admin.submodules.export'))
+            <a href="javascript:void(0);" class="dropdown-item" onclick="exportSubmodulesCSV(true)">
+              Export Visible to CSV
+            </a>
+            <a href="javascript:void(0);" class="dropdown-item" onclick="exportSubmodulesCSV(false)">
+              Export All to CSV
+            </a>
+          @else
+            <a href="javascript:void(0);" class="dropdown-item disabled-link">Export Visible to CSV</a>
+            <a href="javascript:void(0);" class="dropdown-item disabled-link">Export All to CSV</a>
+          @endif
+        </div>
+      </div>
+    </div>
   </div>
-  @include('livewire.includes.datatable-pagecount')
   <div class="table-responsive">
     <table class="table table-centered mb-0">
       <thead>
@@ -63,7 +104,7 @@
         @if (count($submodules) > 0)
           @foreach ($submodules as $submodule)
             @php $hashedID = Hashids::encode($submodule->id); @endphp
-            <tr id="row_{{ $hashedID }}">
+            <tr id="row_{{ $hashedID }}" wire:key="submodule-{{ $hashedID }}">
               <td>
                 <div class="form-check">
                   <input type="checkbox" class="form-check-input" id="check_{{ $hashedID }}">
@@ -125,7 +166,7 @@
             </tr>
           @endforeach
         @else
-          <tr>
+          <tr wire:key="no-submodules-found">
             <td colspan="12" class="">
               <div role="alert" class="alert alert-danger text-center text-danger">
                 No SubModules Found
@@ -136,21 +177,98 @@
       </tbody>
     </table>
   </div>
-  {{ $submodules->links('vendor.livewire.bootstrap') }}
+  <div class="order-summary-table-footer">
+    <div class="rows-per-page-wrap">
+      <span>Rows per page</span>
+      <select class="form-select rows-per-page-select w-auto" wire:model.live.delay="perPage">
+        <option value="10">10</option>
+        <option value="20">20</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+      </select>
+    </div>
+    <div class="order-summary-pagination-wrap">
+      @if ($submodules->total() > 0)
+        {{ $submodules->links('vendor.livewire.bootstrap', ['scrollTo' => '.modules-list-page']) }}
+      @else
+        <div class="modern-pagination-container">
+          <div class="modern-pagination-info">Showing <strong>0</strong> results</div>
+        </div>
+      @endif
+    </div>
+  </div>
 </div>
 
 @push('component-scripts')
   <script>
-    $('#module_list').select2({
-      placeholder: 'Filter by Module',
-      allowClear: true,
+    $(document).ready(function() {
+      var $moduleSelect = $('#module_list');
 
+      if ($moduleSelect.length) {
+        if ($moduleSelect.hasClass('select2-hidden-accessible')) {
+          $moduleSelect.select2('destroy');
+        }
+
+        $moduleSelect.select2({
+          placeholder: 'Filter by Module',
+          allowClear: true,
+          width: '100%'
+        });
+
+        $moduleSelect.off('change.moduleFilter').on('change.moduleFilter', function() {
+          var moduleId = $(this).val() || '';
+          var rootEl = this.closest('[wire\\:id]');
+
+          if (rootEl && window.Livewire && typeof window.Livewire.find === 'function') {
+            var component = window.Livewire.find(rootEl.getAttribute('wire:id'));
+            if (component) {
+              component.call('moduleChanged', moduleId);
+              return;
+            }
+          }
+
+          if (window.Livewire && typeof window.Livewire.dispatch === 'function') {
+            window.Livewire.dispatch('moduleChangedComponent', [moduleId]);
+          }
+        });
+      }
+
+      $(document).on('click', '#refresh', function() {
+        if ($moduleSelect.length) {
+          $moduleSelect.val('').trigger('change.select2');
+        }
+      });
     });
 
-    $('#module_list').on('change', function() {
-      var moduleId = $(this).val();
-      Livewire.dispatch('moduleChangedComponent', [moduleId]);
-    });
+    function exportSubmodulesCSV(filtered = false) {
+      var exportUrl = "{{ route('admin.submodules.export') }}";
+      $.ajax({
+        url: exportUrl,
+        method: "GET",
+        data: {
+          _token: "{{ csrf_token() }}"
+        },
+        success: function() {
+          var btn = document.getElementById('modulesMoreActions');
+          var rootEl = btn ? btn.closest('[wire\\:id]') : null;
+          if (rootEl && window.Livewire && typeof window.Livewire.find === 'function') {
+            var component = window.Livewire.find(rootEl.getAttribute('wire:id'));
+            if (component) {
+              component.call('exportToCSV', filtered);
+              return;
+            }
+          }
+          if (window.Livewire && typeof window.Livewire.dispatch === 'function') {
+            window.Livewire.dispatch('exportCSVComponent', [filtered]);
+          }
+        },
+        error: function(err) {
+          if (403 === err.status) {
+            swalNotify("Error!", "You do not have permission to export this data.", "error");
+          }
+        }
+      });
+    }
 
     function changeStatus(id) {
       url = `{{ route('admin.submodules.edit.status', ':id') }}`.replace(':id', id);

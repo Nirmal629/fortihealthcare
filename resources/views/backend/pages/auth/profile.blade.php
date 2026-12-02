@@ -17,21 +17,9 @@
 @endsection
 @section('content')
   <div class="container-fluid">
-    <div class="row">
-      <div class="col-12">
-        <div class="page-title-box pt-3 pb-3">
-          <div class="page-title-right">
-            <ol class="breadcrumb m-0">
-              <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Home</a></li>
-              <li class="breadcrumb-item active">My Profile</li>
-            </ol>
-          </div>
-          <h4 class="page-title text-primary">My Profile</h4>
-        </div>
-      </div>
-    </div>
+    <x-breadcrumb :pageTitle="$pageTitle ?? 'My Profile'" :skipLevels=[] />
     <!-- end page title -->
-    <div class="row min-VH">
+    <div class="row ">
       <div class="col-xl-12 col-lg-12">
         <div class="card card-h-100">
           <div class="card-body p-0">

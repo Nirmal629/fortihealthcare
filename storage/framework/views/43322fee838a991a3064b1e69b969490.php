@@ -26,11 +26,26 @@
                 <img src="<?php echo e($imagePath); ?>" alt="<?php echo e($altText); ?>" title="<?php echo e($altText); ?>" class="imageFit" />
               </figure>
             </div>
+
+            
             <div class="commonforms" id="signup">
               <div class="righthead">
                 <h3 class="font25">Let’s Get You Started!</h3>
                 <p class="c--menuc">Register in seconds and start exploring amazing collections.</p>
               </div>
+
+              <?php if(session('error')): ?>
+                <div class="alert alert-danger py-2 px-3 mb-3 font14" style="border-radius: 8px; font-size: 13.5px;">
+                  <?php echo e(session('error')); ?>
+
+                </div>
+              <?php endif; ?>
+              <?php if(session('success')): ?>
+                <div class="alert alert-success py-2 px-3 mb-3 font14" style="border-radius: 8px; font-size: 13.5px;">
+                  <?php echo e(session('success')); ?>
+
+                </div>
+              <?php endif; ?>
 
               <form id="registerForm" class="allForm" method="POST" action="<?php echo e(route('register')); ?>" autocomplete="off">
                 <?php echo csrf_field(); ?>
@@ -98,28 +113,17 @@
                   <input class="form-check-input" type="checkbox" checked id="flexCheckDefault">
                   <label class="form-check-label font14" for="flexCheckDefault">
                     By continuing, you agree to our <a href="<?php echo e(url('terms-of-use')); ?>" target="_blank">Terms of Use</a>
-                    and <a href="<?php echo e(url('privacy-policy')); ?>" target="_blank">Privacy
-                      Policy</a>.
+                    and <a href="<?php echo e(url('privacy-policy')); ?>" target="_blank">Privacy Policy</a>.
                   </label>
                 </div>
 
                 <button type="submit" class="btn btn-dark w-100 btn-auth-submit">Create Account</button>
-
-                <!-- <div class="auth-divider">
-                  <span>or continue with</span>
-                </div> -->
-
-                <!-- <div class="googlelogin">
-                  <a href="<?php echo e(route('auth.google')); ?>" title="Continue with Google">
-                    <span><img src="<?php echo e(asset('public/frontend/assets/img/icons/google-icon.svg')); ?>" alt="Google"
-                        title="Google" class="" /></span> <span>Continue with Google</span>
-                  </a>
-                </div> -->
               </form>
 
               <div class="existing text-center">Already have an account? <a href="<?php echo e(route('signuplogin')); ?>"
                   title="Log In">Log In</a></div>
             </div>
+
           </div>
         </div>
       </div>
@@ -128,9 +132,6 @@
 <?php $__env->stopSection(); ?>
 
 <?php $__env->startPush('scripts'); ?>
-  
-  
-
   <script>
     $('#togglePassword').on('click', function() {
       const input = $('#passwordInput');
@@ -144,8 +145,6 @@
         span_icon.text('visibility');
       }
     });
-
-    // alertify.set('notifier', 'position', 'top-right');
 
     $.validator.addMethod("regex", function(value, element, pattern) {
       if (this.optional(element)) {
@@ -175,7 +174,6 @@
             regex: /^[\w\.\-]+@([\w\-]+\.)+[\w]{2,4}$/
           },
           phone: {
-            // regex: /^[0-9+\-\s()]{7,20}$/,
             maxlength: 20,
             validPhone: true,
           },
@@ -183,7 +181,6 @@
             required: true,
             minlength: 6,
             maxlength: 20,
-            // regex: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/
           }
         },
         messages: {
@@ -203,7 +200,6 @@
             regex: "Please enter a valid email address."
           },
           phone: {
-            // regex: "Please enter a valid phone number.",
             maxlength: "Phone number must not exceed 20 characters.",
             validPhone: 'Please enter a valid phone number.',
           },
@@ -211,7 +207,6 @@
             required: "Password is required.",
             minlength: "Password must be at least 6 characters.",
             maxlength: "Password cannot exceed 20 characters.",
-            // regex: "Password must contain at least one uppercase letter, one lowercase letter, and one number."
           }
         },
         errorPlacement: function(error, element) {
@@ -219,7 +214,6 @@
           if (errorContainer.length) {
             errorContainer.find('.msg-error').text(error.text());
           }
-
           element.siblings('.msg-error').text(error.text());
         },
         highlight: function(element) {
@@ -231,7 +225,6 @@
           if ($errorContainer.length) {
             $errorContainer.find('.msg-error').text('');
           }
-
           $(element).removeClass('is-invalid');
           $(element).siblings('.msg-error').text('');
         }
@@ -248,7 +241,6 @@
         let formData = form.serialize();
 
         if (!$('#flexCheckDefault').is(':checked')) {
-          // alertify.error('Please agree to the Terms of Use and Privacy Policy.');
           iziNotify("Oops!", 'Please agree to the Terms of Use and Privacy Policy.', "error");
           return;
         }
@@ -258,18 +250,18 @@
           method: 'POST',
           data: formData,
           beforeSend: function() {
-            form.find('button[type="submit"]').prop('disabled', true).text('Registering...');
+            form.find('button[type="submit"]').prop('disabled', true).text('Sending OTP...');
             form.find('.form-field').removeClass('is-invalid');
             form.find('.msg-error').text('');
           },
           success: function(res) {
+            form.find('button[type="submit"]').prop('disabled', false).text('Create Account');
             if (res && res.success) {
-              iziNotify("", res.message || 'Registration successful! Redirecting...', "success");
+              iziNotify("", res.message || 'Account created! Redirecting to email verification...', "success");
               setTimeout(() => {
-                window.location.href = res.redirect || "<?php echo e(route('category.list')); ?>";
-              }, 1000);
+                window.location.href = res.redirect || "<?php echo e(route('verify-email')); ?>";
+              }, 700);
             } else {
-              form.find('button[type="submit"]').prop('disabled', false).text('Create Account');
               iziNotify("Oops!", (res && res.message) ? res.message : 'Registration failed. Please check your details.', "error");
             }
           },

@@ -1,7 +1,7 @@
 
 
-<x-list-card :cardHeader="'Shipping & Delivery'" :baseRoute="'admin.orders'" :addBtnShow="false">
-  <livewire:order-manage.shipping-billing-table />
+<x-list-card :cardHeader="'Shipping & Delivery'" :baseRoute="'admin.orders'" :addBtnShow="false" :exportBtnShow="false">
+  <livewire:order-manage.shipping-billing-table :isDashboard="true" />
 </x-list-card>
 
 {{-- <div class="row">

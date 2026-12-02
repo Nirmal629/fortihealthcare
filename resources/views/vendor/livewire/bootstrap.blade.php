@@ -12,55 +12,63 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
 
 <div>
   @if ($paginator->total() > 0)
-    <div class="pagination mt-3 mb-1 d-flex justify-content-between align-items-center">
-      <div class="showing">
-        <p class="small text-muted">
-          {!! __('Showing') !!}
-          <span class="fw-semibold">{{ $paginator->firstItem() }}</span>
-          {!! __('to') !!}
-          <span class="fw-semibold">{{ $paginator->lastItem() }}</span>
-          {!! __('of') !!}
-          <span class="fw-semibold">{{ $paginator->total() }}</span>
-          {!! __('results') !!}
-        </p>
+    <div class="modern-pagination-container">
+      <div class="modern-pagination-info">
+        Showing <strong>{{ $paginator->firstItem() }}–{{ $paginator->lastItem() }}</strong> of <strong>{{ $paginator->total() }}</strong> results
       </div>
 
-      <nav aria-label="...">
-        <ul class="pagination pagination-sm mb-0">
-          {{-- Previous Page Link --}}
-          <li class="page-item {{ $paginator->onFirstPage() ? 'disabled' : '' }}">
-            <button type="button" class="page-link" wire:click="previousPage('{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" {{ $paginator->onFirstPage() ? 'disabled' : '' }}>
-              @lang('pagination.previous')
-            </button>
-          </li>
+      <div class="modern-pagination-right">
+        <nav aria-label="Table pagination">
+          <ul class="pagination mb-0 align-items-center" style="gap: 4px;">
+            {{-- First Page Link (<<) --}}
+            <li class="page-item {{ $paginator->onFirstPage() ? 'disabled' : '' }}">
+              <button type="button" class="page-link modern-page-link" wire:click="gotoPage(1, '{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" {{ $paginator->onFirstPage() ? 'disabled' : '' }} aria-label="First">
+                <span aria-hidden="true">&laquo;</span>
+              </button>
+            </li>
 
-          {{-- Pagination Elements --}}
-          @foreach ($elements as $element)
-              {{-- "Three Dots" Separator --}}
-              @if (is_string($element))
-                  <li class="page-item disabled"><span class="page-link">{{ $element }}</span></li>
-              @endif
+            {{-- Previous Page Link (<) --}}
+            <li class="page-item {{ $paginator->onFirstPage() ? 'disabled' : '' }}">
+              <button type="button" class="page-link modern-page-link" wire:click="previousPage('{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" {{ $paginator->onFirstPage() ? 'disabled' : '' }} aria-label="Previous">
+                <span aria-hidden="true">&lsaquo;</span>
+              </button>
+            </li>
 
-              {{-- Array Of Links --}}
-              @if (is_array($element))
-                  @foreach ($element as $page => $url)
-                      <li class="page-item {{ $page == $paginator->currentPage() ? 'active' : '' }}">
-                        <button type="button" class="page-link" wire:click="gotoPage({{ $page }}, '{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}">
-                          {{ $page }}
-                        </button>
-                      </li>
-                  @endforeach
-              @endif
-          @endforeach
+            {{-- Pagination Elements --}}
+            @foreach ($elements as $element)
+                {{-- "Three Dots" Separator --}}
+                @if (is_string($element))
+                    <li class="page-item disabled"><span class="page-link modern-page-link">{{ $element }}</span></li>
+                @endif
 
-          {{-- Next Page Link --}}
-          <li class="page-item {{ $paginator->hasMorePages() ? '' : 'disabled' }}">
-            <button type="button" class="page-link" wire:click="nextPage('{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" {{ $paginator->hasMorePages() ? '' : 'disabled' }}>
-              @lang('pagination.next')
-            </button>
-          </li>
-        </ul>
-      </nav>
+                {{-- Array Of Links --}}
+                @if (is_array($element))
+                    @foreach ($element as $page => $url)
+                        <li class="page-item {{ $page == $paginator->currentPage() ? 'active' : '' }}">
+                          <button type="button" class="page-link modern-page-link" wire:click="gotoPage({{ $page }}, '{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}">
+                            {{ $page }}
+                          </button>
+                        </li>
+                    @endforeach
+                @endif
+            @endforeach
+
+            {{-- Next Page Link (>) --}}
+            <li class="page-item {{ $paginator->hasMorePages() ? '' : 'disabled' }}">
+              <button type="button" class="page-link modern-page-link" wire:click="nextPage('{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" {{ $paginator->hasMorePages() ? '' : 'disabled' }} aria-label="Next">
+                <span aria-hidden="true">&rsaquo;</span>
+              </button>
+            </li>
+
+            {{-- Last Page Link (>>) --}}
+            <li class="page-item {{ $paginator->currentPage() == $paginator->lastPage() ? 'disabled' : '' }}">
+              <button type="button" class="page-link modern-page-link" wire:click="gotoPage({{ $paginator->lastPage() }}, '{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" {{ $paginator->currentPage() == $paginator->lastPage() ? 'disabled' : '' }} aria-label="Last">
+                <span aria-hidden="true">&raquo;</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </div>
     </div>
   @endif
 </div>

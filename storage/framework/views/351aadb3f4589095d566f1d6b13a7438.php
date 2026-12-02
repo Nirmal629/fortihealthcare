@@ -1,5 +1,23 @@
 <?php $__env->startPush('component-styles'); ?>
   <link rel="stylesheet" href="<?php echo e(asset('/public/backend/assetss/intlTelInput/intlTelInput.min.css')); ?>">
+  <style>
+    .iti__country-container,
+    .iti__selected-country {
+      cursor: default !important;
+      pointer-events: none !important;
+    }
+    .phone-input-container input {
+      position: relative !important;
+      z-index: 1 !important;
+      pointer-events: auto !important;
+      cursor: text !important;
+    }
+    .iti__arrow,
+    .iti__dropdown-content,
+    .iti__country-list {
+      display: none !important;
+    }
+  </style>
 <?php $__env->stopPush(); ?>
 <div class="mb-4 <?php echo e($required ? 'required' : ''); ?> phone-input-container">
   <label for="phone" class="form-label">Phone</label>
@@ -12,25 +30,48 @@
   <script src="<?php echo e(asset('/public/backend/assetss/intlTelInput/intlTelInput.min.js')); ?>"></script>
 
   <script>
-    const input = document.querySelector("#<?php echo e($id); ?>"),
-      iti = window.intlTelInput(input, {
-        initialCountry: "auto",
+    const input = document.querySelector("#<?php echo e($id); ?>");
+    if (input) {
+      const iti = window.intlTelInput(input, {
+        allowDropdown: false,
+        initialCountry: "in",
+        onlyCountries: ["in"],
+        autoPlaceholder: "off",
         formatOnDisplay: false, // Prevent reformatting to national format
-        geoIpLookup: t => {
-          fetch("https://ipapi.co/json").then((t => t.json())).then((i => t(i.country_code))).catch((() => t("in")))
-        },
-        strictMode: true,
+        strictMode: false,
         loadUtils: () => import("<?php echo e(asset('/public/backend/assetss/intlTelInput/utils.js')); ?>")
-      }),
-      form = input.closest("form");
-    form && form.addEventListener("submit", (function(t) {
-      if (iti.isValidNumber()) {
-        const t = iti.getNumber();
-        input.value = t
+      });
+
+      const container = input.closest('.phone-input-container');
+      if (container) {
+        container.addEventListener('click', function(e) {
+          if (e.target !== input) {
+            input.focus();
+          }
+        });
       }
-    })), jQuery.validator.addMethod("validPhone", (function(t, i) {
-      return this.optional(i) || iti.isValidNumber()
-    }), "<?php echo e(__('validation.invalid', ['attribute' => 'Phone Number'])); ?>");
+
+      const form = input.closest("form");
+      if (form) {
+        form.addEventListener("submit", function(t) {
+          if (iti && typeof iti.isValidNumber === 'function' && iti.isValidNumber()) {
+            input.value = iti.getNumber();
+          }
+        });
+      }
+
+      if (window.jQuery && jQuery.validator) {
+        jQuery.validator.addMethod("validPhone", function(t, i) {
+          if (this.optional(i)) return true;
+          if (iti && typeof iti.isValidNumber === 'function') {
+            const valid = iti.isValidNumber();
+            if (valid === true) return true;
+          }
+          const clean = (t || '').replace(/[\s\-\(\)\.]/g, '');
+          return /^(?:(?:\+|0{0,2})91)?[6-9]\d{9}$/.test(clean) || /^\d{10}$/.test(clean);
+        }, "<?php echo e(__('validation.invalid', ['attribute' => 'Phone Number'])); ?>");
+      }
+    }
   </script>
 <?php $__env->stopPush(); ?>
 <?php /**PATH C:\xampp\htdocs\fortihealthcare\resources\views/components/phone-number.blade.php ENDPATH**/ ?>

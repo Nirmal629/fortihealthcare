@@ -18,6 +18,9 @@
   <!-- Icons css -->
   <link href=<?php echo e(asset('/public/backend/assetss/icons.min.css')); ?> rel="stylesheet" type="text/css" />
 
+  <!-- Modern Dashboard Layout CSS -->
+  <link href=<?php echo e(asset('/public/backend/assetss/modern-dashboard-layout.css?v=' . time())); ?> rel="stylesheet" type="text/css" />
+
   
   <link rel="shortcut icon" href=<?php echo e(asset('/public/backend/assetss/images/favicon/favicon-32x32.png')); ?>>
 <?php /**PATH C:\xampp\htdocs\fortihealthcare\resources\views/backend/includes/head.blade.php ENDPATH**/ ?>

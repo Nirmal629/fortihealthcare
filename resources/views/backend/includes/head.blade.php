@@ -18,5 +18,8 @@
   <!-- Icons css -->
   <link href={{ asset('/public/backend/assetss/icons.min.css') }} rel="stylesheet" type="text/css" />
 
+  <!-- Modern Dashboard Layout CSS -->
+  <link href={{ asset('/public/backend/assetss/modern-dashboard-layout.css?v=' . time()) }} rel="stylesheet" type="text/css" />
+
   {{-- Favicon --}}
   <link rel="shortcut icon" href={{ asset('/public/backend/assetss/images/favicon/favicon-32x32.png') }}>

@@ -14,8 +14,8 @@
   <div class="table-responsive">
     <table class="table table-centered mb-0">
       @php
-        $canEditGlobal = hasUserPermission('admin.users.edit');
-        $canDeleteGlobal = hasUserPermission('admin.users.delete');
+        $canEditGlobal = hasUserPermission('admin.customers.edit') || hasUserPermission('admin.users.edit');
+        $canDeleteGlobal = hasUserPermission('admin.customers.delete') || hasUserPermission('admin.users.delete');
         $loggedInAdmin = user('admin');
       @endphp
       <thead>
@@ -61,8 +61,8 @@
           @foreach ($customers as $customer)
             @php
               $hashedID = Hashids::encode($customer->id);
-              $canEditRow = true;
-              $canDeleteRow = true;
+              $canEditRow = $canEditGlobal;
+              $canDeleteRow = $canDeleteGlobal;
             @endphp
             <tr id="row_{{ $hashedID }}">
               <td>{{ $serialNumber++ }}</td>
@@ -71,6 +71,11 @@
                   <a href="{{ $canEditRow ? route('admin.customers.edit', $hashedID) : 'javascript:void(0);' }}"
                     class="action-icon text-info {{ $canEditRow ? '' : 'disabled-link' }}" title="Edit">
                     <i class="ri-pencil-line"></i>
+                  </a>
+                  <a href="javascript:void(0);"
+                    class="action-icon text-danger {{ $canDeleteRow ? '' : 'disabled-link' }}" title="Remove"
+                    onclick="{{ $canDeleteRow ? 'deleteRecord(' . json_encode($hashedID) . ')' : '' }}">
+                    <i class="ri-delete-bin-line"></i>
                   </a>
                 </div>
               </td>
@@ -125,12 +130,12 @@
 @push('component-scripts')
   <script>
     function changeStatus(id) {
-      url = `{{ route('admin.customers.edit.status', ':id') }}`.replace(':id', id);
+      const url = `{{ route('admin.customers.edit.status', ':id') }}`.replace(':id', id);
       changeStatusAjax(url, id);
     }
 
     function deleteRecord(id) {
-      url = `{{ route('admin.customers.delete', ':id') }}`.replace(':id', id);
+      const url = `{{ route('admin.customers.delete', ':id') }}`.replace(':id', id);
       deleteAjax(url);
     }
 

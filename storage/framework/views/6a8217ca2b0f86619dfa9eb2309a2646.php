@@ -27,47 +27,53 @@ foreach ($attributes->all() as $__key => $__value) {
 }
 
 unset($__defined_vars, $__key, $__value); ?>
-<div class="card card-h-100">
-  <div class="d-flex card-header justify-content-between align-items-center">
-    <h4 class="header-title">Revenue Overview
-      
-    </h4>
+<div class="row">
+  <div class="col-xl-12 col-lg-12">
+    <div class="card border-0 dashboard-quicklinks">
+      <div class="d-flex card-header justify-content-between align-items-center border-0 pb-0">
+        <h4 class="header-title">Revenue Overview
+          
+        </h4>
 
-    <?php if($filter): ?>
-      <div class="d-flex align-items-center ms-1">
-        <label class="nowrap me-2">Date Range:</label>
+        <div class="d-flex align-items-center gap-2 ms-auto">
+          <?php if($filter): ?>
+            <div class="d-flex align-items-center ms-1">
+              <label class="nowrap me-2">Date Range:</label>
 
-        <div class="input-group input-group-text font-14 bg-white" id="revenuedateRange" wire:ignore>
-          <i class="mdi mdi-calendar-range font-14 d-flex me-2"></i>
-          <span></span>
+              <div class="input-group input-group-text font-14 bg-white" id="revenuedateRange" wire:ignore>
+                <i class="mdi mdi-calendar-range font-14 d-flex me-2"></i>
+                <span></span>
+              </div>
+
+              <!-- Refresh Button -->
+              <!-- Inside your filter div -->
+              <button type="button" class="btn btn-sm btn-outline-secondary ms-2 d-flex align-items-center"
+                id="refreshRevenueBtn">
+                <i class="mdi mdi-refresh me-1 font-16"></i> <span class="d-none d-sm-inline"></span>
+              </button>
+
+            </div>
+          <?php endif; ?>
+
+          <div class="dropdown">
+            <a href="#" class="dropdown-toggle arrow-none card-drop" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="mdi mdi-dots-vertical"></i>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end">
+              <a href="javascript:void(0);" class="dropdown-item" id="downloadPngRevenue">
+                Download PNG
+              </a>
+              <a href="javascript:void(0);" class="dropdown-item" id="downloadCsvRevenue">
+                Download CSV
+              </a>
+            </div>
+          </div>
         </div>
-
-        <!-- Refresh Button -->
-        <!-- Inside your filter div -->
-        <button type="button" class="btn btn-sm btn-outline-secondary ms-2 d-flex align-items-center"
-          id="refreshRevenueBtn">
-          <i class="mdi mdi-refresh me-1 font-16"></i> <span class="d-none d-sm-inline"></span>
-        </button>
-
       </div>
-    <?php endif; ?>
-
-    <div class="dropdown ms-1">
-      <a href="#" class="dropdown-toggle arrow-none card-drop" data-bs-toggle="dropdown" aria-expanded="false">
-        <i class="mdi mdi-dots-vertical"></i>
-      </a>
-      <div class="dropdown-menu dropdown-menu-end">
-        <a href="javascript:void(0);" class="dropdown-item" id="downloadPngRevenue">
-          Download PNG
-        </a>
-        <a href="javascript:void(0);" class="dropdown-item" id="downloadCsvRevenue">
-          Download CSV
-        </a>
+      <div class="card-body pt-1">
+        <div id="revenueChart"></div>
       </div>
     </div>
-  </div>
-  <div class="card-body">
-    <div id="revenueChart"></div>
   </div>
 </div>
 

@@ -33,7 +33,7 @@
                     </div>
                 </div>
                 <!-- end page title -->
-                <div class="row min-VH">
+                <div class="row ">
                     <div class="col-xl-12 col-lg-12">
                         <div class="card">
                             <div class="d-flex card-header justify-content-between align-items-center">
@@ -66,7 +66,7 @@
                                             <label for="slug" class="form-label">Slug</label>
                                             <input class="form-control" type="text" id="slug"
                                                 required="">
-                                        </div>       
+                                        </div>
                                     </div>
                                     <!-- end col -->
                                 </div>
@@ -90,7 +90,7 @@
                                             </select>
                                         </div>
                                     </div>
-                                    
+
                                     <div class="col-md-4">
                                     &nbsp;
                                     </div>

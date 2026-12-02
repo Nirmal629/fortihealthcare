@@ -10,7 +10,9 @@
     <?php echo $__env->make('livewire.includes.datatable-search', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
   </div>
-  <?php echo $__env->make('livewire.includes.datatable-pagecount', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+  <!--[if BLOCK]><![endif]--><?php if(!$isDashboard): ?>
+    <?php echo $__env->make('livewire.includes.datatable-pagecount', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+  <?php endif; ?><!--[if ENDBLOCK]><![endif]-->
   <div class="table-responsive">
     <table class="table table-centered mb-0">
       <thead>
@@ -71,7 +73,31 @@
 
     </table>
   </div>
-  <?php echo e($products->links('vendor.livewire.bootstrap')); ?>
+  <!--[if BLOCK]><![endif]--><?php if($isDashboard): ?>
+    <div class="order-summary-table-footer">
+      <div class="rows-per-page-wrap">
+        <span>Rows per page</span>
+        <select class="form-select rows-per-page-select w-auto" wire:model.live.delay="perPage">
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+      </div>
+      <div class="order-summary-pagination-wrap">
+        <!--[if BLOCK]><![endif]--><?php if($products->total() > 0): ?>
+          <?php echo e($products->links('vendor.livewire.bootstrap', ['scrollTo' => '.dashboard-top-selling-products'])); ?>
 
+        <?php else: ?>
+          <div class="modern-pagination-container">
+            <div class="modern-pagination-info">Showing <strong>0</strong> results</div>
+          </div>
+        <?php endif; ?><!--[if ENDBLOCK]><![endif]-->
+      </div>
+    </div>
+  <?php else: ?>
+    <?php echo e($products->links('vendor.livewire.bootstrap')); ?>
+
+  <?php endif; ?><!--[if ENDBLOCK]><![endif]-->
 </div>
 <?php /**PATH C:\xampp\htdocs\fortihealthcare\resources\views/livewire/reports/top-selling-products-table.blade.php ENDPATH**/ ?>

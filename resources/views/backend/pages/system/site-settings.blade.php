@@ -23,9 +23,10 @@
 
 @section('content')
   <x-breadcrumb :pageTitle="$pageTitle" :skipLevels=[0] />
-  <div class="col-xl-12 col-lg-12 mb-4">
-    <div class="card h-100">
-      <div class="card-body">
+  <div class="row store-settings-page">
+    <div class="col-xl-12 col-lg-12">
+      <div class="card modern-layout-card">
+        <div class="card-body">
         <ul class="nav nav-pills bg-nav-pills mb-3">
           <li class="nav-item">
             <a href="#general" data-bs-toggle="tab" aria-expanded="true" class="nav-link rounded-0 active">
@@ -429,6 +430,7 @@
       </div>
     </div>
   </div>
+</div>
 @endsection
 @section('page-scripts')
   <script src="{{ asset('/public/backend/assetss/js/jquery.validate.min.js') }}"></script>

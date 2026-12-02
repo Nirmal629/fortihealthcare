@@ -1,39 +1,41 @@
 @props(['filter' => true, 'link' => false])
-<div class="card card-h-100">
-  <div class="d-flex card-header justify-content-between align-items-center">
+<div class="card border-0 dashboard-quicklinks card-h-100">
+  <div class="d-flex card-header justify-content-between align-items-center border-0 pb-0">
     <h4 class="header-title">New & Returning Customers This week
       @if ($link)
         <a href="{{ route('admin.customer-analytics') }}" title="Sales Analytics"><i class="ri-arrow-right-up-line"></i></a>
       @endif
     </h4>
 
-    @if ($filter)
-      <div class="dropdown ms-1">
-        <div class="d-flex me-2">
-          <div class="input-group input-group-text font-14 bg-white" id="newAndReturningCustomerStatusRange" wire:ignore>
-            <i class="mdi mdi-calendar-range font-14 d-flex me-2"></i>
-            <span></span>
+    <div class="d-flex align-items-center gap-2 ms-auto">
+      @if ($filter)
+        <div class="dropdown ms-1">
+          <div class="d-flex me-2">
+            <div class="input-group input-group-text font-14 bg-white" id="newAndReturningCustomerStatusRange" wire:ignore>
+              <i class="mdi mdi-calendar-range font-14 d-flex me-2"></i>
+              <span></span>
+            </div>
           </div>
         </div>
-      </div>
-    @endif
+      @endif
 
-    <div class="dropdown ms-1">
-      <a href="#" class="dropdown-toggle arrow-none card-drop" data-bs-toggle="dropdown" aria-expanded="false">
-        <i class="mdi mdi-dots-vertical"></i>
-      </a>
-      <div class="dropdown-menu dropdown-menu-end">
-        <a href="javascript:void(0);" class="dropdown-item" id="downloadPngCustomerAnalytics">
-          Download PNG
+      <div class="dropdown">
+        <a href="#" class="dropdown-toggle arrow-none card-drop" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="mdi mdi-dots-vertical"></i>
         </a>
-        <a href="javascript:void(0);" class="dropdown-item" id="downloadCsvCustomerAnalytics">
-          Download CSV
-        </a>
+        <div class="dropdown-menu dropdown-menu-end">
+          <a href="javascript:void(0);" class="dropdown-item" id="downloadPngCustomerAnalytics">
+            Download PNG
+          </a>
+          <a href="javascript:void(0);" class="dropdown-item" id="downloadCsvCustomerAnalytics">
+            Download CSV
+          </a>
+        </div>
       </div>
     </div>
   </div>
-  <div class="card-body">
-    <div id="newVsReturningChart" class="h-80"></div>
+  <div class="card-body pt-1 d-flex flex-column">
+    <div id="newVsReturningChart" class="w-100 flex-grow-1"></div>
   </div>
 </div>
 
@@ -81,11 +83,40 @@ document.addEventListener('DOMContentLoaded', () => {
         })
         .then(r => r.ok ? r.json() : Promise.reject(r))
         .then(options => {
-          // Inject zoom config
+          // Render chart at full card-body height to eliminate extra bottom gap
+          if (chart) chart.destroy();
+
+          const cardBody = chartElement.closest('.card-body');
+          const bodyStyles = cardBody ? window.getComputedStyle(cardBody) : null;
+          const verticalPadding = bodyStyles
+            ? (parseFloat(bodyStyles.paddingTop) || 0) + (parseFloat(bodyStyles.paddingBottom) || 0)
+            : 20;
+          const targetHeight = cardBody && cardBody.clientHeight > 0
+            ? Math.max(options.chart?.height || 350, Math.floor(cardBody.clientHeight - verticalPadding))
+            : (options.chart?.height || 350);
+
           options.chart = {
             ...options.chart,
+            height: targetHeight,
+            parentHeightOffset: 0,
             zoom: {
               enabled: allowZoomInOut
+            }
+          };
+
+          options.grid = {
+            ...(options.grid || {}),
+            padding: {
+              ...((options.grid && options.grid.padding) || {}),
+              bottom: 0
+            }
+          };
+
+          options.xaxis = {
+            ...(options.xaxis || {}),
+            labels: {
+              ...((options.xaxis && options.xaxis.labels) || {}),
+              hideOverlappingLabels: false
             }
           };
 
@@ -107,8 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
               })
             }
           };
-          // Render chart
-          if (chart) chart.destroy();
+
           chart = new ApexCharts(chartElement, options);
           chart.render();
         });

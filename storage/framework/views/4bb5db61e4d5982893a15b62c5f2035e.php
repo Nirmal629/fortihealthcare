@@ -2,7 +2,7 @@
   <div class="d-flex filter-small justify-content-end align-items-center mb-2">
     <div class="d-flex min-250 me-2" wire:ignore>
       <select class="form-select select2" name="order_status" id="order_status">
-        <option value="">Order Status</option>
+        <option value=""></option>
 
         <?php $__currentLoopData = $orderStatus; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key => $status): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
           <!--[if BLOCK]><![endif]--><?php if($key > 0): ?>
@@ -12,7 +12,6 @@
             </option>
           <?php endif; ?><!--[if ENDBLOCK]><![endif]-->
         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><!--[if ENDBLOCK]><![endif]-->
-        
       </select>
     </div>
     <div class="d-flex me-2">
@@ -25,7 +24,9 @@
     <?php echo $__env->make('livewire.includes.datatable-search', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
   </div>
-  <?php echo $__env->make('livewire.includes.datatable-pagecount', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+  <!--[if BLOCK]><![endif]--><?php if(!$isDashboard): ?>
+    <?php echo $__env->make('livewire.includes.datatable-pagecount', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+  <?php endif; ?><!--[if ENDBLOCK]><![endif]-->
   <div class="table-responsive">
     <table class="table table-centered mb-0">
       <?php
@@ -112,23 +113,62 @@
       </tbody>
     </table>
   </div>
-  <?php echo e($orders->links('vendor.livewire.bootstrap')); ?>
+  <!--[if BLOCK]><![endif]--><?php if($isDashboard): ?>
+    <div class="order-summary-table-footer">
+      <div class="rows-per-page-wrap">
+        <span>Rows per page</span>
+        <select class="form-select rows-per-page-select w-auto" wire:model.live.delay="perPage">
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+      </div>
+      <div class="order-summary-pagination-wrap">
+        <!--[if BLOCK]><![endif]--><?php if($orders->total() > 0): ?>
+          <?php echo e($orders->links('vendor.livewire.bootstrap', ['scrollTo' => '.dashboard-order-summary'])); ?>
 
+        <?php else: ?>
+          <div class="modern-pagination-container">
+            <div class="modern-pagination-info">Showing <strong>0</strong> results</div>
+          </div>
+        <?php endif; ?><!--[if ENDBLOCK]><![endif]-->
+      </div>
+    </div>
+  <?php else: ?>
+    <?php echo e($orders->links('vendor.livewire.bootstrap')); ?>
+
+  <?php endif; ?><!--[if ENDBLOCK]><![endif]-->
 </div>
 
 <?php $__env->startPush('component-scripts'); ?>
   <script src="<?php echo e(asset('/public/backend/assetss/select2/select2.min.js')); ?>"></script>
   <script>
     $(document).ready(function() {
-      $('#order_status').on('change', function() {
-        var orderStatus = $(this).val();
-        Livewire.dispatch('updateValue', [orderStatus]);
-        // triggerChange();
-      });
+      var $statusSelect = $('#order_status');
 
-      $('#order_status').select2({
-        placeholder: 'Filter by Status',
-        allowClear: true,
+      if ($statusSelect.length) {
+        if ($statusSelect.hasClass('select2-hidden-accessible')) {
+          $statusSelect.select2('destroy');
+        }
+
+        $statusSelect.select2({
+          placeholder: 'Filter by Status',
+          allowClear: true,
+          width: '100%',
+          minimumResultsForSearch: Infinity
+        });
+
+        $statusSelect.off('change.orderStatus').on('change.orderStatus', function() {
+          var orderStatus = $(this).val() || '';
+          Livewire.dispatch('updateValue', [orderStatus]);
+        });
+      }
+
+      $(document).on('click', '#refresh', function() {
+        if ($statusSelect.length) {
+          $statusSelect.val('').trigger('change.select2');
+        }
       });
 
       function changeStatus(id) {

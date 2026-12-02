@@ -10,6 +10,12 @@ class TopCustomerByRevenueTable extends BaseComponent
 {
 
   public $filename = 'top-customers-by-revenue';
+  public $isDashboard = false;
+
+  public function mount($isDashboard = false)
+  {
+    $this->isDashboard = (bool) $isDashboard;
+  }
 
   public $columnsWithAliases = [
     'sl' => 'Sl.',

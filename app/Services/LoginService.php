@@ -7,7 +7,7 @@ use App\Models\User;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 use Vinkla\Hashids\Facades\Hashids;
 use Illuminate\Support\Facades\Cache;
-
+use Illuminate\Support\Facades\Log;
 
 class LoginService
 {
@@ -20,12 +20,13 @@ class LoginService
     if (!$user) {
       $user = User::create([
         'first_name' => 'Guest',
-        'email' => $email,
-        'phone' => null,
-        'password' => bcrypt($defaultPassword),
+        'email'      => $email,
+        'phone'      => null,
+        'password'   => bcrypt($defaultPassword),
       ]);
-    } elseif ((int) $user->status === 2)
+    } elseif ((int) $user->status === 2) {
       return null;
+    }
 
     self::sendEmailOTP($user);
     return $user;
@@ -37,11 +38,11 @@ class LoginService
     return strlen($decoded) >= 11 && (time() - (int)substr($decoded, 0, 10) <= 300);
   }
 
-
   public static function otpVerification($params): array
   {
-    if (!self::verifyHash($params->hash))
+    if (!self::verifyHash($params->hash)) {
       return ['success' => false, 'message' => __('response.error.expired', ['item' => 'Hash'])];
+    }
 
     $decoded = Hashids::decode(substr($params->hash, 16))[0] ?? '';
     $uid = (int)substr($decoded, 10);
@@ -59,37 +60,15 @@ class LoginService
     return ['success' => true, 'token' => JWTAuth::claims(['device_id' => $params->device_id])->fromUser($user)];
   }
 
-  // public static function sendEmailOTP($user, $hash = null): void
-  // {
-  //   if ($hash) {
-  //     self::verifyHash($hash);
-
-  //     $decoded = Hashids::decode(substr($hash, 16))[0] ?? '';
-  //     $uid = (int)substr($decoded, 10);
-
-  //     $user = User::find($uid);
-  //   }
-
-  //   $otp = rand(100000, 999999);
-
-  //   Verification::updateOrCreate(
-  //     ['user_id' => $user->id],
-  //     ['email_otp' => $otp]
-  //   );
-
-  //   $subject = 'Your OTP Code';
-  //   $template = 'emails.otp';
-  //   $params = [
-  //     'name' => $user->name,
-  //     'otp' => $otp,
-  //   ];
-
-  //   app('EmailService')->sendEmail($user->email, $subject, $template, $params, [], []);
-  // }
-
-
-
-  public static function sendEmailOTP($user, $hash = null): void
+  /**
+   * Send 6-digit OTP to user's registered email.
+   *
+   * @param User $user
+   * @param string|null $hash
+   * @param string|null $introMessage
+   * @return string
+   */
+  public static function sendEmailOTP($user, $hash = null, ?string $introMessage = null): string
   {
     if ($hash) {
       self::verifyHash($hash);
@@ -105,7 +84,6 @@ class LoginService
     $requestCount = Cache::get($cacheKey, 0);
 
     if ($requestCount >= 3) {
-      // Too many requests → abort with JSON
       abort(response()->json([
         'success' => false,
         'message' => __('response.otp.error.too_many_requests', ['seconds' => 60]),
@@ -115,10 +93,10 @@ class LoginService
     // Increase request count, reset after 60 seconds
     Cache::put($cacheKey, $requestCount + 1, 60);
 
-    // 🔹 Generate OTP
-    $otp = rand(100000, 999999);
+    // 🔹 Generate 6-digit OTP
+    $otp = (string) rand(100000, 999999);
 
-    // Save OTP in DB
+    // Save OTP in DB for email verification
     Verification::updateOrCreate(
       ['user_id' => $user->id],
       ['email_otp' => $otp]
@@ -132,13 +110,22 @@ class LoginService
         : null);
 
     // Send email
-    $subject = 'Your OTP Code';
-    $template = 'emails.otp';
-    $params = [
-      'name' => $customerName,
-      'otp'  => $otp,
-    ];
+    if (!empty($user->email)) {
+      try {
+        $subject = 'Your OTP Verification Code';
+        $template = 'emails.otp';
+        $params = [
+          'name'          => $customerName,
+          'otp'           => $otp,
+          'intro_message' => $introMessage ?? 'To verify your email address, please use the 6-digit verification code below:',
+        ];
 
-    app('EmailService')->sendEmail($user->email, $subject, $template, $params, [], []);
+        app('EmailService')->sendEmail($user->email, $subject, $template, $params, [], []);
+      } catch (\Exception $e) {
+        Log::error("Failed to send OTP email to {$user->email}: " . $e->getMessage());
+      }
+    }
+
+    return $otp;
   }
 }

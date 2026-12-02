@@ -33,7 +33,7 @@
                     </div>
                 </div>
                 <!-- end page title -->
-                <div class="row min-VH">
+                <div class="row ">
                     <div class="col-xl-12 col-lg-12">
                         <div class="card">
                             <div class="d-flex card-header justify-content-between align-items-center">

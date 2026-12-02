@@ -1,7 +1,7 @@
-<div class="col-xl-8 col-lg-8">
+<div class="col-xl-12 col-lg-12 dashboard-order-summary dashboard-top-selling-products">
   <?php if (isset($component)) { $__componentOriginala31fc4d2266293530c9d5eb8740625d1 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginala31fc4d2266293530c9d5eb8740625d1 = $attributes; } ?>
-<?php $component = App\View\Components\ListCard::resolve(['cardHeader' => 'Top Selling Products','baseRoute' => 'admin.departments','addBtnShow' => false] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = App\View\Components\ListCard::resolve(['cardHeader' => 'Top Selling Products','baseRoute' => 'admin.departments','addBtnShow' => false,'exportBtnShow' => false] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('list-card'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
@@ -13,7 +13,7 @@
 $__split = function ($name, $params = []) {
     return [$name, $params];
 };
-[$__name, $__params] = $__split('reports.top-selling-products-table', []);
+[$__name, $__params] = $__split('reports.top-selling-products-table', ['isDashboard' => true]);
 
 $__html = app('livewire')->mount($__name, $__params, 'lw-3144462772-0', $__slots ?? [], get_defined_vars());
 

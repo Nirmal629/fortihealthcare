@@ -1,17 +1,29 @@
 <?php $__env->startSection('page-styles'); ?>
+  <link href="<?php echo e(asset('/public/backend/assetss/select2/select2.min.css')); ?>" rel="stylesheet" />
   <link rel="stylesheet" href="<?php echo e(asset('/public/backend/assetss/daterangepicker.css')); ?>">
 <?php $__env->stopSection(); ?>
 <?php $__env->startSection('content'); ?>
   <div class="container-fluid">
-    <!-- start page title -->
-    <div class="row">
-      <div class="col-12">
-        <div class="page-title-box pt-3 pb-3 d-flex justify-content-between align-items-center">
-          <h4 class="page-title text-primary">Dashboard</h4>
-          
-        </div>
-      </div>
-    </div>
+    <?php if (isset($component)) { $__componentOriginal269900abaed345884ce342681cdc99f6 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal269900abaed345884ce342681cdc99f6 = $attributes; } ?>
+<?php $component = App\View\Components\Breadcrumb::resolve(['pageTitle' => $pageTitle ?? 'Dashboard','skipLevels' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('breadcrumb'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\App\View\Components\Breadcrumb::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes([]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal269900abaed345884ce342681cdc99f6)): ?>
+<?php $attributes = $__attributesOriginal269900abaed345884ce342681cdc99f6; ?>
+<?php unset($__attributesOriginal269900abaed345884ce342681cdc99f6); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal269900abaed345884ce342681cdc99f6)): ?>
+<?php $component = $__componentOriginal269900abaed345884ce342681cdc99f6; ?>
+<?php unset($__componentOriginal269900abaed345884ce342681cdc99f6); ?>
+<?php endif; ?>
     <?php echo $__env->make('backend.includes.customer-overview', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
     <?php echo $__env->make('backend.includes.marketing-sales', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
@@ -26,14 +38,18 @@
 
     <?php echo $__env->make('backend.includes.users', ['filter' => false, 'link' => true], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
-    <div class="row">
-      <div class="col-xl-4 col-lg-4">
+    <div class="row dashboard-pair-row">
+      <div class="col-xl-6 col-lg-6">
         <?php echo $__env->make('backend.includes.sale-status', ['filter' => false, 'link' => true], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
       </div>
-      <div class="col-xl-4 col-lg-4">
+      <div class="col-xl-6 col-lg-6">
         <?php echo $__env->make('backend.includes.top-selling-product', ['filter' => false, 'link' => true], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
       </div>
-      <div class="col-xl-4 col-lg-4">
+    </div>
+    <!-- end row -->
+
+    <div class="row dashboard-pair-row">
+      <div class="col-xl-6 col-lg-6">
         
         <?php echo $__env->make('backend.includes.customer-analytics.new-vs-returning-customers', [
             'filter'    => false,
@@ -41,36 +57,38 @@
             'zoomInOut' => false
         ], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
       </div>
-
+      <?php echo $__env->make('backend.includes.inventory', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
     </div>
     <!-- end row -->
-
 
     <div class="row">
       <?php echo $__env->make('backend.includes.orders-summary', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
-      <?php echo $__env->make('backend.includes.inventory', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+    </div>
+    <!-- end row -->
 
+    <div class="row dashboard-pair-row">
+      <div class="col-xl-6 col-lg-6">
+        <?php echo $__env->make('backend.includes.deals-overview', ['width' => 100], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+      </div>
+      <div class="col-xl-6 col-lg-6">
+        <?php echo $__env->make('backend.includes.inventory-overview', ['width' => 100], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+      </div>
     </div>
     <!-- end row -->
 
     <div class="row">
-      <div class="col-xl-4 col-lg-4">
-        <?php echo $__env->make('backend.includes.deals-overview', ['width' => 50], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
-        <?php echo $__env->make('backend.includes.inventory-overview', ['width' => 50], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
-
-      </div> <!-- end col -->
       <?php echo $__env->make('backend.includes.best-selling-product', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
     </div>
     <!-- end row -->
     <div class="row">
-       <div class="col-xl-12 col-lg-12">
+       <div class="col-xl-12 col-lg-12 dashboard-order-summary dashboard-shipping-delivery">
          <?php echo $__env->make('backend.includes.shipping-delivery', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
        </div>
     </div>
 
     
     <div class="row">
-      <div class="col-xl-12 col-lg-12">
+      <div class="col-xl-12 col-lg-12 dashboard-order-summary dashboard-top-customer-revenue">
         <?php echo $__env->make('backend.includes.top-customer-revenue', ['filter' => false, 'link' => true], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
       </div>
 

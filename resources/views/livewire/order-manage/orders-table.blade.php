@@ -2,7 +2,7 @@
   <div class="d-flex filter-small justify-content-end align-items-center mb-2">
     <div class="d-flex min-250 me-2" wire:ignore>
       <select class="form-select select2" name="order_status" id="order_status">
-        <option value="">Order Status</option>
+        <option value=""></option>
 
         @foreach ($orderStatus as $key => $status)
           @if ($key > 0)
@@ -11,11 +11,6 @@
             </option>
           @endif
         @endforeach
-        {{-- <option value="1">Confirmed</option>
-          <option value="2">Cancellation Initiated</option>
-          <option value="3">Cancelled</option>
-          <option value="4">Shipped</option>
-          <option value="5">Delivered</option> --}}
       </select>
     </div>
     <div class="d-flex me-2">
@@ -28,7 +23,9 @@
     @include('livewire.includes.datatable-search')
 
   </div>
-  @include('livewire.includes.datatable-pagecount')
+  @if (!$isDashboard)
+    @include('livewire.includes.datatable-pagecount')
+  @endif
   <div class="table-responsive">
     <table class="table table-centered mb-0">
       @php
@@ -113,22 +110,60 @@
       </tbody>
     </table>
   </div>
-  {{ $orders->links('vendor.livewire.bootstrap') }}
+  @if ($isDashboard)
+    <div class="order-summary-table-footer">
+      <div class="rows-per-page-wrap">
+        <span>Rows per page</span>
+        <select class="form-select rows-per-page-select w-auto" wire:model.live.delay="perPage">
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+      </div>
+      <div class="order-summary-pagination-wrap">
+        @if ($orders->total() > 0)
+          {{ $orders->links('vendor.livewire.bootstrap', ['scrollTo' => '.dashboard-order-summary']) }}
+        @else
+          <div class="modern-pagination-container">
+            <div class="modern-pagination-info">Showing <strong>0</strong> results</div>
+          </div>
+        @endif
+      </div>
+    </div>
+  @else
+    {{ $orders->links('vendor.livewire.bootstrap') }}
+  @endif
 </div>
 
 @push('component-scripts')
   <script src="{{ asset('/public/backend/assetss/select2/select2.min.js') }}"></script>
   <script>
     $(document).ready(function() {
-      $('#order_status').on('change', function() {
-        var orderStatus = $(this).val();
-        Livewire.dispatch('updateValue', [orderStatus]);
-        // triggerChange();
-      });
+      var $statusSelect = $('#order_status');
 
-      $('#order_status').select2({
-        placeholder: 'Filter by Status',
-        allowClear: true,
+      if ($statusSelect.length) {
+        if ($statusSelect.hasClass('select2-hidden-accessible')) {
+          $statusSelect.select2('destroy');
+        }
+
+        $statusSelect.select2({
+          placeholder: 'Filter by Status',
+          allowClear: true,
+          width: '100%',
+          minimumResultsForSearch: Infinity
+        });
+
+        $statusSelect.off('change.orderStatus').on('change.orderStatus', function() {
+          var orderStatus = $(this).val() || '';
+          Livewire.dispatch('updateValue', [orderStatus]);
+        });
+      }
+
+      $(document).on('click', '#refresh', function() {
+        if ($statusSelect.length) {
+          $statusSelect.val('').trigger('change.select2');
+        }
       });
 
       function changeStatus(id) {

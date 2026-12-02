@@ -25,41 +25,47 @@ class AuthService
 
       if ($user) {
         $user->update([
-          'first_name' => $firstName,
-          'last_name'  => $lastName,
-          'phone'      => $phone,
-          'password'   => Hash::make($data['password']),
-          'status'     => 1,
+          'first_name'        => $firstName,
+          'last_name'         => $lastName,
+          'phone'             => $phone,
+          'password'          => Hash::make($data['password']),
+          'status'            => 1,
+          'email_verified_at' => null,
         ]);
       } else {
         $user = User::create([
-          'first_name' => $firstName,
-          'last_name'  => $lastName,
-          'email'      => $email,
-          'phone'      => $phone,
-          'password'   => Hash::make($data['password']),
-          'status'     => 1,
+          'first_name'        => $firstName,
+          'last_name'         => $lastName,
+          'email'             => $email,
+          'phone'             => $phone,
+          'password'          => Hash::make($data['password']),
+          'status'            => 1,
+          'email_verified_at' => null,
         ]);
       }
 
-      try {
-        $view = 'emails.frontend.welcome';
-        $emailData = [
-          'user' => $user,
-        ];
-        $subject = 'Welcome to ' . config('app.name', 'our store') . '!';
-        $cc = [];
-        $bcc = [];
-        app('EmailService')->sendEmail($user->email, $subject, $view, $emailData, $cc, $bcc);
-      } catch (\Exception $e) {
-        try {
-          Mail::to($user->email)->send(new WelcomeUserMail($user));
-        } catch (\Exception $ex) {
-          Log::error("Failed to send welcome email to {$user->email}: " . $ex->getMessage());
-        }
-      }
       return $user;
     });
+  }
+
+  public function sendWelcomeEmail(User $user): void
+  {
+    try {
+      $view = 'emails.frontend.welcome';
+      $emailData = [
+        'user' => $user,
+      ];
+      $subject = 'Welcome to ' . config('app.name', 'our store') . '!';
+      $cc = [];
+      $bcc = [];
+      app('EmailService')->sendEmail($user->email, $subject, $view, $emailData, $cc, $bcc);
+    } catch (\Exception $e) {
+      try {
+        Mail::to($user->email)->send(new WelcomeUserMail($user));
+      } catch (\Exception $ex) {
+        Log::error("Failed to send welcome email to {$user->email}: " . $ex->getMessage());
+      }
+    }
   }
 
   public function registerlogin(array $data): User

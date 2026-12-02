@@ -1,23 +1,11 @@
 @extends('backend.layouts.app')
 @section('page-styles')
+  <link href="{{ asset('/public/backend/assetss/select2/select2.min.css') }}" rel="stylesheet" />
   <link rel="stylesheet" href="{{ asset('/public/backend/assetss/daterangepicker.css') }}">
 @endsection
 @section('content')
   <div class="container-fluid">
-    <!-- start page title -->
-    <div class="row">
-      <div class="col-12">
-        <div class="page-title-box pt-3 pb-3 d-flex justify-content-between align-items-center">
-          <h4 class="page-title text-primary">Dashboard</h4>
-          {{-- <div class="page-title-right">
-            <a href="{{ route('admin.users.create') }}" class="btn btn btn-success btn-sm">Add User <i
-                class="mdi mdi-account-multiple-plus-outline font-16 ms-1"></i>
-              <div></div>
-            </a>
-          </div> --}}
-        </div>
-      </div>
-    </div>
+    <x-breadcrumb :pageTitle="$pageTitle ?? 'Dashboard'" :skipLevels="[]" />
     @include('backend.includes.customer-overview')
 
     @include('backend.includes.marketing-sales')
@@ -32,14 +20,18 @@
 
     @include('backend.includes.users', ['filter' => false, 'link' => true])
 
-    <div class="row">
-      <div class="col-xl-4 col-lg-4">
+    <div class="row dashboard-pair-row">
+      <div class="col-xl-6 col-lg-6">
         @include('backend.includes.sale-status', ['filter' => false, 'link' => true])
       </div>
-      <div class="col-xl-4 col-lg-4">
+      <div class="col-xl-6 col-lg-6">
         @include('backend.includes.top-selling-product', ['filter' => false, 'link' => true])
       </div>
-      <div class="col-xl-4 col-lg-4">
+    </div>
+    <!-- end row -->
+
+    <div class="row dashboard-pair-row">
+      <div class="col-xl-6 col-lg-6">
         {{-- @include('backend.includes.customer-growth') --}}
         @include('backend.includes.customer-analytics.new-vs-returning-customers', [
             'filter'    => false,
@@ -47,36 +39,38 @@
             'zoomInOut' => false
         ])
       </div>
-
+      @include('backend.includes.inventory')
     </div>
     <!-- end row -->
-
 
     <div class="row">
       @include('backend.includes.orders-summary')
-      @include('backend.includes.inventory')
+    </div>
+    <!-- end row -->
 
+    <div class="row dashboard-pair-row">
+      <div class="col-xl-6 col-lg-6">
+        @include('backend.includes.deals-overview', ['width' => 100])
+      </div>
+      <div class="col-xl-6 col-lg-6">
+        @include('backend.includes.inventory-overview', ['width' => 100])
+      </div>
     </div>
     <!-- end row -->
 
     <div class="row">
-      <div class="col-xl-4 col-lg-4">
-        @include('backend.includes.deals-overview', ['width' => 50])
-        @include('backend.includes.inventory-overview', ['width' => 50])
-
-      </div> <!-- end col -->
       @include('backend.includes.best-selling-product')
     </div>
     <!-- end row -->
     <div class="row">
-       <div class="col-xl-12 col-lg-12">
+       <div class="col-xl-12 col-lg-12 dashboard-order-summary dashboard-shipping-delivery">
          @include('backend.includes.shipping-delivery')
        </div>
     </div>
 
     {{-- Customer Analytics --}}
     <div class="row">
-      <div class="col-xl-12 col-lg-12">
+      <div class="col-xl-12 col-lg-12 dashboard-order-summary dashboard-top-customer-revenue">
         @include('backend.includes.top-customer-revenue', ['filter' => false, 'link' => true])
       </div>
 

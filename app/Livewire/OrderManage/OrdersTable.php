@@ -28,6 +28,12 @@ class OrdersTable extends BaseComponent
   ];
 
   public $status = null;
+  public $isDashboard = false;
+
+  public function mount($isDashboard = false)
+  {
+    $this->isDashboard = (bool) $isDashboard;
+  }
 
   public function __construct()
   {
@@ -38,9 +44,16 @@ class OrdersTable extends BaseComponent
     $this->sortDirection = 'DESC';
   }
 
-  public function setValues($status)
+  public function setValues($status = null)
   {
-    $this->status = Hashids::decode($status)[0] ?? null;
+    $this->status = !empty($status) ? (Hashids::decode((string) $status)[0] ?? null) : null;
+    $this->resetPage();
+  }
+
+  public function refresh()
+  {
+    parent::refresh();
+    $this->status = null;
   }
 
   public function getQuery($filtered = false)
@@ -54,7 +67,7 @@ class OrdersTable extends BaseComponent
               ->orWhereBetween('updated_at', [$this->startDate, $this->endDate]);
           });
         })
-        ->when($this->status, function ($query) {
+        ->when($this->status !== null && $this->status !== '', function ($query) {
           $query->where('order_status', $this->status);
         });
     }

@@ -9,6 +9,12 @@ use Illuminate\Support\Facades\DB;
 class ShippingBillingTable extends BaseComponent
 {
   public $filename = '';
+  public $isDashboard = false;
+
+  public function mount($isDashboard = false)
+  {
+    $this->isDashboard = (bool) $isDashboard;
+  }
 
   public $orderStatus = ['Awaiting Confirmation', 'Confirmed', 'Cancellation Initiated', 'Cancelled', 'Shipped', 'Delivered', 'Return Accepted', 'Refund Done'];
   public $statusColor = ['bg-danger', 'bg-success', 'bg-danger', 'bg-danger', 'bg-success', 'bg-success', 'bg-warning', 'bg-primary'];

@@ -12,22 +12,24 @@ class ListCard extends Component
   public $addBtn;
   public $exportUrl;
   public $addBtnShow;
+  public $exportBtnShow;
+  public $headerShow;
   /**
    * Create a new component instance.
    */
-  public function __construct(string $cardHeader = '', string $baseRoute = '', bool $addBtnShow = true)
+  public function __construct(string $cardHeader = '', string $baseRoute = '', bool $addBtnShow = true, bool $exportBtnShow = true, bool $headerShow = true)
   {
     $this->cardHeader = $cardHeader;
+    $this->addBtnShow = $addBtnShow;
+    $this->exportBtnShow = $exportBtnShow;
+    $this->headerShow = $headerShow;
     if ($baseRoute != '') {
       $this->addBtn = $baseRoute . '.create';
-      $this->exportUrl = $baseRoute . '.export';
+      $this->exportUrl = $exportBtnShow ? ($baseRoute . '.export') : null;
     } else {
       $this->addBtn = null;
       $this->exportUrl = null;
     }
-
-
-    $this->addBtnShow = $addBtnShow;
   }
 
   /**

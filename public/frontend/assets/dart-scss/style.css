@@ -5686,7 +5686,7 @@ div#searchModal .modal-dialog {
 
 .furniture_cart_inside_wrap {
   display: grid;
-  grid-template-columns: 64% 1fr;
+  grid-template-columns: 57% 1fr;
   column-gap: 1rem
 }
 
@@ -7834,7 +7834,7 @@ body.theme_mayuri .ratio.ratio-1000x600 img {
   display: none !important;
 }
 
-.furniture__disclaimer.aboutus_sec .desc br + br {
+.furniture__disclaimer.aboutus_sec .desc br+br {
   display: none !important;
 }
 
@@ -12882,6 +12882,7 @@ body.modal-open {
 }
 
 @media (max-width: 576px) {
+
   .modal.right .modal-dialog,
   #sidefilter .modal-dialog {
     width: 100% !important;
@@ -12952,6 +12953,7 @@ div#searchModal .searchable-dropdown-menu {
 }
 
 @media (max-width: 576px) {
+
   #searchModal .modal-dialog,
   div#searchModal .modal-dialog {
     margin: 1rem auto !important;
@@ -15135,6 +15137,7 @@ button[type="submit"],
     opacity: 0;
     transform: translateY(-20px) scale(0.96);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -15146,6 +15149,7 @@ button[type="submit"],
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+
   to {
     opacity: 0;
     transform: translateY(-16px) scale(0.96);
@@ -15153,10 +15157,27 @@ button[type="submit"],
 }
 
 @keyframes panToastShake {
-  10%, 90% { transform: translate3d(-2px, 0, 0); }
-  20%, 80% { transform: translate3d(4px, 0, 0); }
-  30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
-  40%, 60% { transform: translate3d(4px, 0, 0); }
+
+  10%,
+  90% {
+    transform: translate3d(-2px, 0, 0);
+  }
+
+  20%,
+  80% {
+    transform: translate3d(4px, 0, 0);
+  }
+
+  30%,
+  50%,
+  70% {
+    transform: translate3d(-4px, 0, 0);
+  }
+
+  40%,
+  60% {
+    transform: translate3d(4px, 0, 0);
+  }
 }
 
 @media (max-width: 576px) {

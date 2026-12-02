@@ -23,9 +23,10 @@
 <?php $component = $__componentOriginal269900abaed345884ce342681cdc99f6; ?>
 <?php unset($__componentOriginal269900abaed345884ce342681cdc99f6); ?>
 <?php endif; ?>
-  <?php if (isset($component)) { $__componentOriginala31fc4d2266293530c9d5eb8740625d1 = $component; } ?>
+  <div class="dashboard-order-summary modules-list-page">
+    <?php if (isset($component)) { $__componentOriginala31fc4d2266293530c9d5eb8740625d1 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginala31fc4d2266293530c9d5eb8740625d1 = $attributes; } ?>
-<?php $component = App\View\Components\ListCard::resolve(['cardHeader' => $cardHeader,'baseRoute' => 'admin.states'] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = App\View\Components\ListCard::resolve(['cardHeader' => $cardHeader,'baseRoute' => 'admin.states','addBtnShow' => false,'exportBtnShow' => false,'headerShow' => false] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('list-card'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
@@ -33,7 +34,7 @@
 <?php $attributes = $attributes->except(\App\View\Components\ListCard::ignoredParameterNames()); ?>
 <?php endif; ?>
 <?php $component->withAttributes([]); ?>
-    <?php
+      <?php
 $__split = function ($name, $params = []) {
     return [$name, $params];
 };
@@ -49,7 +50,7 @@ unset($__params);
 unset($__split);
 if (isset($__slots)) unset($__slots);
 ?>
-   <?php echo $__env->renderComponent(); ?>
+     <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginala31fc4d2266293530c9d5eb8740625d1)): ?>
 <?php $attributes = $__attributesOriginala31fc4d2266293530c9d5eb8740625d1; ?>
@@ -59,6 +60,7 @@ if (isset($__slots)) unset($__slots);
 <?php $component = $__componentOriginala31fc4d2266293530c9d5eb8740625d1; ?>
 <?php unset($__componentOriginala31fc4d2266293530c9d5eb8740625d1); ?>
 <?php endif; ?>
+  </div>
 <?php $__env->stopSection(); ?>
 
 <?php $__env->startSection('page-scripts'); ?>

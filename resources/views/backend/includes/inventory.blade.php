@@ -15,9 +15,9 @@
   </style>
 @endpush
 
-<div class="col-xl-4 col-lg-4">
-  <div class="card card-h-100">
-    <div class="d-flex card-header justify-content-between align-items-center">
+<div class="col-xl-6 col-lg-6">
+  <div class="card border-0 dashboard-quicklinks card-h-100">
+    <div class="d-flex card-header justify-content-between align-items-center border-0 pb-0">
       <h4 class="header-title">Orders Overview</h4>
       <div class="dropdown ms-1">
         <a href="#" class="dropdown-toggle arrow-none card-drop" data-bs-toggle="dropdown" aria-expanded="false">
@@ -30,7 +30,7 @@
       </div>
     </div>
 
-    <div class="card-body d-flex flex-column justify-content-start">
+    <div class="card-body pt-1 d-flex flex-column justify-content-start">
       <div class="text-center mb-3">
         <div id="inventory-donut-chart" style="height: 200px; margin: 0 auto;"></div>
         <h2 id="inventory-total" class="fw-bold mt-3">--</h2>

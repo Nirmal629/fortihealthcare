@@ -1,27 +1,33 @@
-<div class="row min-VH">
+<div class="row ">
   <div class="col-xl-12 col-lg-12">
-    <div class="card card-h-100">
-      <div class="d-flex card-header justify-content-between align-items-center">
-        <h4 class="header-title mb-0"><?php echo e($formTitle); ?></h4>
+    <div class="card modern-layout-card card-h-100">
+      <div class="modern-card-header">
+        <div class="modern-header-title-wrap">
+          <a href="<?php echo e($backRoute ?? 'javascript:history.back()'); ?>" class="modern-back-btn" title="Back">
+            <i class="ri-arrow-left-line"></i>
+          </a>
+          <div class="modern-title-group">
+            <h2><?php echo e($formTitle); ?></h2>
+          </div>
+        </div>
       </div>
-      <div class="card-body">
+      <div class="card-body p-4">
         <form id="<?php echo e($formId); ?>" multipart="multipart/form-data">
           <?php echo csrf_field(); ?>
           <?php echo e($slot); ?>
 
           <?php if(request()->segment(3) !== 'new-store-setup'): ?>
-          <div class="row">
+          <div class="row mt-4 pt-3 border-top">
             <div class="col-md-12">
               <div class="d-flex justify-content-between align-items-center">
-                <div class="back-btn"><a href="<?php echo e($backRoute); ?>" title="Back"
-                    class="d-flex justify-content-start align-items-center font-16"><i
-                      class="uil-angle-left font-18 me-1"></i>Back</a>
-                </div>
-                <button type="submit" class="btn btn-primary">Submit</button>
+                <a href="<?php echo e($backRoute); ?>" title="Back" class="modern-btn-outline">
+                  <i class="ri-arrow-left-line me-1"></i> Back
+                </a>
+                <button type="submit" class="modern-btn-primary">Submit</button>
               </div>
             </div>
-            <?php endif; ?>
           </div>
+          <?php endif; ?>
         </form>
       </div>
     </div>

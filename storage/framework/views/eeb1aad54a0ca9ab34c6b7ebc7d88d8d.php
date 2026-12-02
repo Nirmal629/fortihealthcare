@@ -14,8 +14,8 @@
   </style>
 <?php $__env->stopPush(); ?>
 
-<div class="card <?php echo e($width ? 'card-h-' . $width : ''); ?> mb-3">
-  <div class="d-flex card-header justify-content-between align-items-center">
+<div class="card border-0 dashboard-quicklinks <?php echo e($width ? 'card-h-' . $width : ''); ?>">
+  <div class="d-flex card-header justify-content-between align-items-center border-0 pb-0">
     <h4 class="header-title">Inventory Overview</h4>
     <div class="dropdown ms-1">
       <a href="#" class="dropdown-toggle arrow-none card-drop" data-bs-toggle="dropdown" aria-expanded="false">
@@ -28,7 +28,7 @@
     </div>
   </div>
 
-  <div class="card-body d-flex flex-column justify-content-between">
+  <div class="card-body pt-1 d-flex flex-column justify-content-center">
     <div id="inventory-pie-chart" style="height: 500px;"></div>
   </div>
 </div>

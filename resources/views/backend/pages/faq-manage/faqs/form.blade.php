@@ -38,7 +38,7 @@
   <livewire:faq-manage.faq-table /> --}}
 
 <x-breadcrumb :pageTitle="$pageTitle" :skipLevels="$faq->id ? [1] : []" />
-<div class="row min-VH">
+<div class="row ">
    <div class="col-xl-12 col-lg-12">
       <div class="card card-h-100">
          <div class="d-flex card-header justify-content-between align-items-center">

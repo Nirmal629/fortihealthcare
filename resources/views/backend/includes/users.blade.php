@@ -1,7 +1,7 @@
 <div class="row">
   <div class="col-xl-12 col-lg-12">
-    <div class="card">
-      <div class="d-flex card-header justify-content-between align-items-center">
+    <div class="card border-0 dashboard-quicklinks">
+      <div class="d-flex card-header justify-content-between align-items-center border-0 pb-0">
         <h4 class="header-title">User Management @if ($link)
             <a href="{{ route('admin.users') }}" title="Sales Analytics"><i class="ri-arrow-right-up-line"></i></a>
           @endif
@@ -17,7 +17,7 @@
           </div>
         </div>
       </div>
-      <div class="card-body">
+      <div class="card-body pt-1">
         <div class="table-responsive">
           <table class="table table-centered mb-0">
             <thead>

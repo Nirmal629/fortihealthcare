@@ -28,7 +28,7 @@
       Hello <strong style="color: #0f172a;">{{ $customerName }}</strong>,
     </p>
     <p style="margin: 0 0 28px; font-size: 15px; line-height: 24px; color: #475569;">
-      We received a request to log into your account. To proceed, please use the verification code below:
+      {{ $intro_message ?? 'To verify your email address, please use the 6-digit verification code below:' }}
     </p>
 
     <!-- OTP Card Box -->

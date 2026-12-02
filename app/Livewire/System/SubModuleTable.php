@@ -34,21 +34,32 @@ class SubModuleTable extends BaseComponent // For Pagination and Export CSV
     $this->sortDirection = 'ASC';
   }
 
-  public function moduleChanged($moduleId)
+  public function moduleChanged($moduleId = null)
   {
-    $this->moduleID = $moduleId ? (Hashids::decode($moduleId)[0] ?? '') : '';
+    $this->moduleID = !empty($moduleId) ? (Hashids::decode((string) $moduleId)[0] ?? null) : null;
+    $this->resetPage();
+  }
+
+  public function refresh()
+  {
+    parent::refresh();
+    $this->moduleID = null;
   }
 
   public function getQuery($filtered = false)
   {
-    $query = SubModule::orderBy($this->sortColumn, $this->sortDirection);
+    $query = SubModule::with('module')->orderBy($this->sortColumn, $this->sortDirection);
 
-    if ($this->moduleID) {
+    if (!empty($this->moduleID)) {
       $query->where('module_id', $this->moduleID);
     }
 
     if ($filtered) {
-      $query->search($this->search)
+      $query->when(trim((string) $this->search) !== '', function ($query) {
+        $query->where(function ($q) {
+          $q->search($this->search);
+        });
+      })
         ->when($this->startDate && $this->endDate, function ($query) {
           $query->where(function ($q) {
             $q->whereBetween('created_at', [$this->startDate, $this->endDate])
@@ -67,7 +78,10 @@ class SubModuleTable extends BaseComponent // For Pagination and Export CSV
 
   public function render()
   {
-    $modules = Module::where('status', 1)->get();
+    $modules = Module::where(function ($query) {
+      $query->where('status', 1)
+        ->orWhereHas('subModules');
+    })->orderBy('sequence', 'ASC')->get();
 
     $SubModules = $this->getQuery(true)->paginate($this->perPage);
 

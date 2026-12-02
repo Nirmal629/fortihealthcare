@@ -6,6 +6,17 @@ use App\Http\Requests\BaseRequest;
 
 class OtpRequest extends BaseRequest
 {
+  /**
+   * Prepare the data for validation.
+   */
+  protected function prepareForValidation(): void
+  {
+    if (is_array($this->otp)) {
+      $this->merge([
+        'otp' => implode('', $this->otp),
+      ]);
+    }
+  }
 
   /**
    * Get the validation rules that apply to the request.
@@ -23,7 +34,7 @@ class OtpRequest extends BaseRequest
   {
     return [
       'otp.required'        => __('validation.required', ['attribute' => 'OTP']),
-      'otp.digits'          => 'Otp must be 6 digits.',
+      'otp.digits'          => 'OTP must be 6 digits.',
     ];
   }
 }

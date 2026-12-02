@@ -21,15 +21,19 @@ class Breadcrumb extends Component
     $this->pageTitle = $pageTitle;
     $this->skipLevels = $skipLevels;
 
-    $this->breadcrumbs = $this->generateBreadcrumbs();
+    $this->breadcrumbs = static::buildBreadcrumbs($this->skipLevels);
+
+    view()->share('headerPageTitle', $this->pageTitle);
+    view()->share('headerBreadcrumbs', $this->breadcrumbs);
   }
 
   /**
    * Generate breadcrumbs from the current URL.
    *
+   * @param array $skipLevels
    * @return array
    */
-  protected function generateBreadcrumbs()
+  public static function buildBreadcrumbs(array $skipLevels = []): array
   {
     $path = request()->path(); // e.g., "sundew-ecomm/admin/system/modules/create"
     $segments = array_values(array_filter(explode('/', $path))); // Split and clean
@@ -38,7 +42,7 @@ class Breadcrumb extends Component
     $breadcrumbUrl = $baseUrl;
 
     // Remove base path (e.g., "sundew-ecomm")
-    $basePath = trim(parse_url($baseUrl, PHP_URL_PATH), '/');
+    $basePath = trim((string) parse_url($baseUrl, PHP_URL_PATH), '/');
     if ($basePath && reset($segments) === $basePath) {
       array_shift($segments);
     }
@@ -56,7 +60,7 @@ class Breadcrumb extends Component
     // Build breadcrumbs with full path
     foreach ($segments as $index => $segment) {
       $breadcrumbUrl .= '/' . $segment;
-      if (!in_array($index, $this->skipLevels)) {
+      if (!in_array($index, $skipLevels)) {
         $breadcrumbs[] = [
           'label' => ucwords(str_replace('-', ' ', $segment)),
           'url' => $breadcrumbUrl,
@@ -65,6 +69,11 @@ class Breadcrumb extends Component
     }
 
     return $breadcrumbs;
+  }
+
+  protected function generateBreadcrumbs()
+  {
+    return static::buildBreadcrumbs($this->skipLevels);
   }
 
 

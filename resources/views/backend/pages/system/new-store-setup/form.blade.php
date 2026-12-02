@@ -4,7 +4,8 @@
 @endsection
 @section('content')
 <x-breadcrumb :pageTitle="$pageTitle" :skipLevels="[0]" />
-<x-form-card :formTitle="$cardHeader" :backRoute="''" :formId="''">
+<div class="new-store-setup-page">
+  <x-form-card :formTitle="$cardHeader" :backRoute="''" :formId="''">
    <div class="row">
       <div class="col-md-4">
          <div class="mb-3 required">
@@ -41,7 +42,8 @@
          </div>
       </div>
    </div>
-</x-form-card>
+  </x-form-card>
+</div>
 <!-- end row -->
 @endsection
 @section('page-scripts')

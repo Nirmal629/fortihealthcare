@@ -4,9 +4,11 @@
 @endsection
 @section('content')
   <x-breadcrumb :pageTitle="$pageTitle" :skipLevels=[0] />
-  <x-list-card :cardHeader="$cardHeader" :baseRoute="'admin.submodules'">
-    <livewire:system.sub-module-table />
-  </x-list-card>
+  <div class="dashboard-order-summary modules-list-page">
+    <x-list-card :cardHeader="$cardHeader" :baseRoute="'admin.submodules'" :addBtnShow="false" :exportBtnShow="false" :headerShow="false">
+      <livewire:system.sub-module-table />
+    </x-list-card>
+  </div>
 @endsection
 @section('page-scripts')
   <script src="{{ asset('/public/backend/assetss/select2/select2.min.js') }}"></script>

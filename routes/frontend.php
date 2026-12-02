@@ -20,6 +20,8 @@ Route::middleware('guest')->controller(AuthController::class)->group(function ()
   // Register
   Route::get('/register', 'showRegisterForm')->name('register');
   Route::post('/register', 'register');
+  Route::get('/verify-email', 'showVerifyEmailForm')->name('verify-email');
+  Route::get('/verify-otp', 'showVerifyEmailForm');
 
   // Password Reset
   Route::get('/forgot-password', 'showForgotPasswordForm')->name('password.request');

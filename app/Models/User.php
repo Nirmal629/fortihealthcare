@@ -164,14 +164,24 @@ class User extends Authenticatable implements JWTSubject
   public static function remove(int $id = 0): JsonResponse
   {
     $user = self::find($id);
-    if (!$user)
+    if (!$user) {
       return response()->json(['success' => false, 'message' => __('response.not_found', ['item' => 'Customer'])]);
+    }
 
-    $user->delete();
-    $user->deleted_by = auth('admin')->id();
-    $user->save();
+    try {
+      if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'deleted_by')) {
+        $user->deleted_by = auth('admin')->id();
+        $user->save();
+      } elseif (\Illuminate\Support\Facades\Schema::hasColumn('users', 'updated_by')) {
+        $user->updated_by = auth('admin')->id();
+        $user->save();
+      }
+      $user->delete();
 
-    return response()->json(['success' => true, 'message' => __('response.success.delete', ['item' => 'Customer'])]);
+      return response()->json(['success' => true, 'message' => __('response.success.delete', ['item' => 'Customer'])]);
+    } catch (\Exception $e) {
+      return response()->json(['success' => false, 'message' => __('response.error.delete', ['item' => 'Customer'])]);
+    }
   }
 
   public static function scopeSearch($query, $search)

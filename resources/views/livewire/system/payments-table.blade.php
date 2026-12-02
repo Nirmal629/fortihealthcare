@@ -1,14 +1,46 @@
 <div>
-  <div class="d-flex filter-small justify-content-end align-items-center mb-2">
-    <div class="d-flex me-2">
-      <div class="input-group input-group-text font-14 bg-white" id="reportrange" wire:ignore>
-        <i class="mdi mdi-calendar-range font-14 d-flex me-2"></i>
-        <span class=""></span>
+  <div class="d-flex filter-small justify-content-between align-items-center modules-table-toolbar">
+    <div class="modules-filter-left">
+      @include('livewire.includes.datatable-search')
+
+      <div class="d-flex">
+        <div class="input-group input-group-text font-14 bg-white" id="reportrange" wire:ignore>
+          <i class="mdi mdi-calendar-range font-14 d-flex me-2"></i>
+          <span class=""></span>
+        </div>
       </div>
     </div>
-    @include('livewire.includes.datatable-search')
+
+    <div class="modules-filter-right">
+      <button id="deleteBtn" class="btn btn-sm btn-danger rounded-3" style="display: none;">
+        <i class="ri-delete-bin-line me-1"></i> Delete Selected
+      </button>
+
+      <button type="button" class="modern-btn-outline" id="refresh" title="Refresh" wire:ignore>
+        <i class="ri-refresh-line"></i>
+      </button>
+
+      <div class="dropdown modules-more-dropdown" wire:ignore>
+        <button type="button" class="modern-btn-outline dropdown-toggle arrow-none" id="modulesMoreActions"
+          data-bs-toggle="dropdown" aria-expanded="false" title="More Options">
+          <i class="mdi mdi-dots-vertical"></i>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="modulesMoreActions">
+          @if (hasUserPermission('admin.payments.export'))
+            <a href="javascript:void(0);" class="dropdown-item" onclick="exportPaymentsCSV(true)">
+              Export Visible to CSV
+            </a>
+            <a href="javascript:void(0);" class="dropdown-item" onclick="exportPaymentsCSV(false)">
+              Export All to CSV
+            </a>
+          @else
+            <a href="javascript:void(0);" class="dropdown-item disabled-link">Export Visible to CSV</a>
+            <a href="javascript:void(0);" class="dropdown-item disabled-link">Export All to CSV</a>
+          @endif
+        </div>
+      </div>
+    </div>
   </div>
-  @include('livewire.includes.datatable-pagecount')
   <div class="table-responsive">
     <table class="table table-centered mb-0">
       <thead>
@@ -124,12 +156,61 @@
       </tbody>
     </table>
   </div>
-  {{ $payment_gateways->links('vendor.livewire.bootstrap') }}
+  <div class="order-summary-table-footer">
+    <div class="rows-per-page-wrap">
+      <span>Rows per page</span>
+      <select class="form-select rows-per-page-select w-auto" wire:model.live.delay="perPage">
+        <option value="10">10</option>
+        <option value="20">20</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+      </select>
+    </div>
+    <div class="order-summary-pagination-wrap">
+      @if ($payment_gateways->total() > 0)
+        {{ $payment_gateways->links('vendor.livewire.bootstrap', ['scrollTo' => '.modules-list-page']) }}
+      @else
+        <div class="modern-pagination-container">
+          <div class="modern-pagination-info">Showing <strong>0</strong> results</div>
+        </div>
+      @endif
+    </div>
+  </div>
 </div>
 
 @push('component-scripts')
   <script>
     $('#addBtn').attr('style', 'display: none !important');
+
+    function exportPaymentsCSV(filtered = false) {
+      var exportUrl = "{{ route('admin.payments.export') }}";
+      $.ajax({
+        url: exportUrl,
+        method: "GET",
+        data: {
+          _token: "{{ csrf_token() }}"
+        },
+        success: function() {
+          var btn = document.getElementById('modulesMoreActions');
+          var rootEl = btn ? btn.closest('[wire\\:id]') : null;
+          if (rootEl && window.Livewire && typeof window.Livewire.find === 'function') {
+            var component = window.Livewire.find(rootEl.getAttribute('wire:id'));
+            if (component) {
+              component.call('exportToCSV', filtered);
+              return;
+            }
+          }
+          if (window.Livewire && typeof window.Livewire.dispatch === 'function') {
+            window.Livewire.dispatch('exportCSVComponent', [filtered]);
+          }
+        },
+        error: function(err) {
+          if (403 === err.status) {
+            swalNotify("Error!", "You do not have permission to export this data.", "error");
+          }
+        }
+      });
+    }
 
     function changeStatus(id) {
       url = `{{ route('admin.payments.edit.status', ':id') }}`.replace(':id', id);

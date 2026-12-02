@@ -22,7 +22,8 @@
 <?php $component = $__componentOriginal269900abaed345884ce342681cdc99f6; ?>
 <?php unset($__componentOriginal269900abaed345884ce342681cdc99f6); ?>
 <?php endif; ?>
-<?php if (isset($component)) { $__componentOriginal010d7f86e3f33f397845e24b9949ed37 = $component; } ?>
+<div class="new-store-setup-page">
+  <?php if (isset($component)) { $__componentOriginal010d7f86e3f33f397845e24b9949ed37 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal010d7f86e3f33f397845e24b9949ed37 = $attributes; } ?>
 <?php $component = App\View\Components\FormCard::resolve(['formTitle' => $cardHeader,'backRoute' => '','formId' => ''] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('form-card'); ?>
@@ -68,7 +69,7 @@
          </div>
       </div>
    </div>
- <?php echo $__env->renderComponent(); ?>
+   <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal010d7f86e3f33f397845e24b9949ed37)): ?>
 <?php $attributes = $__attributesOriginal010d7f86e3f33f397845e24b9949ed37; ?>
@@ -78,6 +79,7 @@
 <?php $component = $__componentOriginal010d7f86e3f33f397845e24b9949ed37; ?>
 <?php unset($__componentOriginal010d7f86e3f33f397845e24b9949ed37); ?>
 <?php endif; ?>
+</div>
 <!-- end row -->
 <?php $__env->stopSection(); ?>
 <?php $__env->startSection('page-scripts'); ?>
