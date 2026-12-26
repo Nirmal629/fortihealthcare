@@ -23,20 +23,23 @@ class FaqRequest extends BaseRequest
       $this->merge(['faq_category_id' => Hashids::decode($this->get('faq_category_id'))[0] ?? null]);
     }
     return [
-      'faq_category_id' => 'required|exists:faq_categories,id',
+      'faq_category_id' => 'nullable|integer',
       'question' => 'required|string|max:255',
       'answer' => 'nullable|string|max:65535',
+      'btn_text' => 'nullable|string|max:255',
+      'btn_url' => 'nullable|url|max:255',
     ];
   }
 
   public function messages(): array
   {
     return [
-      'faq_category_id.required' => __('validation.required', ['attribute' => 'Category']),
-      'faq_category_id.exists' => __('validation.exists', ['attribute' => 'Category']),
       'question.required' => __('validation.required', ['attribute' => 'Question']),
       'question.max' => __('validation.max', ['attribute' => 'Question', 'max' => '255']),
       'answer.max' => __('validation.max', ['attribute' => 'Answer', 'max' => '65535']),
+      'btn_text.max' => __('validation.max', ['attribute' => 'Button Text', 'max' => '255']),
+      'btn_url.url' => __('validation.url', ['attribute' => 'Button Url']),
+      'btn_url.max' => __('validation.max', ['attribute' => 'Button Url', 'max' => '255']),
     ];
   }
 }

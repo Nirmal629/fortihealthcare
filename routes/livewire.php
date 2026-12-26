@@ -3,17 +3,12 @@
 use Livewire\Livewire;
 use Illuminate\Support\Facades\Route;
 
-// Read BASE_PATH directly from .env
-$prefix = env('BASE_PATH', '');
-
-// Normalize the path (remove double slashes)
-$prefix = trim($prefix, '/');
-$prefix = $prefix ? '/' . $prefix : '';
-
-Livewire::setScriptRoute(function ($handle) use ($prefix) {
-  return Route::get($prefix . '/livewire/livewire.js', $handle);
+// Register root-relative Livewire endpoints; Laravel strips any subdirectory base URL automatically
+// on incoming requests, and AppServiceProvider prefixes client script/update URIs when needed.
+Livewire::setScriptRoute(function ($handle) {
+  return Route::get('/livewire/livewire.js', $handle);
 });
 
-Livewire::setUpdateRoute(function ($handle) use ($prefix) {
-  return Route::post($prefix . '/livewire/update', $handle);
+Livewire::setUpdateRoute(function ($handle) {
+  return Route::post('/livewire/update', $handle);
 });

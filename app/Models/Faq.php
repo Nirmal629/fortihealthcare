@@ -11,7 +11,7 @@ class Faq extends Model
 {
   use SoftDeletes;
 
-  protected $fillable = ['faq_category_id', 'question', 'answer', 'created_by', 'updated_by'];
+  protected $fillable = ['faq_category_id', 'question', 'answer', 'btn_text', 'btn_url', 'created_by', 'updated_by'];
 
   public function faqCategory()
   {
@@ -61,8 +61,10 @@ class Faq extends Model
     // dd($data);
     $result = self::updateOrCreate(['id' => $id], [
       'question'          => $data->question,
-      'faq_category_id'   => $data->faq_category_id,
+      'faq_category_id'   => $data->faq_category_id ?? ($id ? self::find($id)?->faq_category_id : null),
       'answer'            => $data->answer,
+      'btn_text'          => $data->btn_text ?? null,
+      'btn_url'           => $data->btn_url ?? null,
       'updated_by'        => user('admin')->id,
       'created_by'        => $id ? self::find($id)->created_by : user('admin')->id,
     ])->id;

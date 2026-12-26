@@ -63,10 +63,16 @@
             </button>
           @endif
 
-          {{-- Refresh Button --}}
-          <button type="button" class="modern-btn-outline" id="refresh" title="Refresh">
-            <i class="ri-refresh-line"></i>
-          </button>
+          @isset($headerActions)
+            {{ $headerActions }}
+          @endisset
+
+          @if ($refreshBtnShow)
+            {{-- Refresh Button --}}
+            <button type="button" class="modern-btn-outline" id="refresh" title="Refresh">
+              <i class="ri-refresh-line"></i>
+            </button>
+          @endif
         </div>
       </div>
       @endif
@@ -82,7 +88,7 @@
 @push('component-scripts')
   <script src="{{ asset('/public/backend/assetss/js/moment.min.js') }}"></script>
   <script src="{{ asset('/public/backend/assetss/js/daterangepicker.js') }}"></script>
-  <script src="{{ asset('/public/common/js/ajax.js?v=3' . time()) }}"></script>
+  <script src="{{ asset('/public/common/js/ajax.js') }}?v={{ @filemtime(public_path('common/js/ajax.js')) ?: 1 }}"></script>
   <script>
     @if ($exportBtnShow)
       var exportUrl = "{{ $exportUrl ? route($exportUrl) : null }}";
@@ -133,10 +139,12 @@
           e && t ? ($("#reportrange span").html(e.format("MMMM D, YYYY") + " - " + t.format("MMMM D, YYYY")), e = e
             .format("YYYY-MM-DD 00:00:00"), t = t.format("YYYY-MM-DD 23:59:59")) : $("#reportrange span").html(
             "Select a Date");
-          Livewire.dispatch("updateDateRangeComponent", {
-            start: e,
-            end: t
-          });
+          if (window.Livewire && typeof window.Livewire.dispatch === 'function') {
+            Livewire.dispatch("updateDateRangeComponent", {
+              start: e,
+              end: t
+            });
+          }
         }
       }
 

@@ -1,10 +1,10 @@
 <form id="productForm">
   @csrf
-  <div class="row">
+  <div class="row g-3">
     <div class="col-md-6">
-      <div class="mb-3 required">
-        <label for="category_id" class="form-label">Product Category</label>
-        <select name="category_id" id="category_id" class="form-select select2">
+      <div class="required">
+        <label for="category_id" class="form-label faq-field-label mb-1">Product Category</label>
+        <select name="category_id" id="category_id" class="form-select select2 faq-field-control">
           <option value="">None</option>
           {!! renderCategoryOptions($categories, $product->category_id) !!}
         </select>
@@ -13,73 +13,98 @@
     </div>
 
     <div class="col-md-6">
-      <div class="mb-3 required">
-        <label for="title" class="form-label">Product Name</label>
-        <input type="text" name="product_name" id="product_name" class="form-control only-alphabet-numbers-symbols"
+      <div class="required">
+        <label for="product_name" class="form-label faq-field-label mb-1">Product Name</label>
+        <input type="text" name="product_name" id="product_name"
+          class="form-control faq-field-control only-alphabet-numbers-symbols"
+          placeholder="e.g. Vitamin C Serum 30ml"
           value="{{ $product->name ?? '' }}">
         <div id="product_name-error-container"></div>
       </div>
     </div>
+
     <div class="col-md-6">
-      <div class="mb-3 required">
-        <label for="KU" class="form-label">Base SKU (Stock Keeping Unit)</label>
-        <input type="text" name="SKU" id="SKU" class="form-control uppercase-slug"
+      <div class="required">
+        <label for="SKU" class="form-label faq-field-label mb-1">Base SKU (Stock Keeping Unit)</label>
+        <input type="text" name="SKU" id="SKU"
+          class="form-control faq-field-control uppercase-slug"
+          placeholder="e.g. FH-VITC-001"
           value="{{ $product->sku ?? '' }}">
         <div id="SKU-error-container"></div>
       </div>
     </div>
+
     <div class="col-md-6">
-      <div class="mb-3 required">
-        <label class="form-label">Status </label>
-        <select name="status" id="div_status" class="form-select">
+      <div class="required">
+        <label for="div_status" class="form-label faq-field-label mb-1">Status </label>
+        <select name="status" id="div_status" class="form-select faq-field-control">
           <option value="1" {{ $product->status === 1 ? 'selected' : '' }}>Active</option>
           <option value="0" {{ $product->status === 0 ? 'selected' : '' }}>Inactive</option>
         </select>
         <div id="div_status-error-container"></div>
       </div>
     </div>
+
     <div class="col-md-12">
-      <div class="mb-3 not-required">
-        <label for="product_desc" class="form-label">Product Description</label>
-        <textarea name="product_desc" id="product_desc" class="form-control" rows="3">{{ $product->description }}</textarea>
+      <div class="not-required">
+        <div class="d-flex align-items-center justify-content-between mb-1">
+          <label for="product_desc" class="form-label faq-field-label mb-0">Product Description</label>
+          <span class="faq-optional-tag">Optional</span>
+        </div>
+        <textarea name="product_desc" id="product_desc" class="form-control faq-field-control faq-textarea" rows="3"
+          placeholder="Write a concise overview of the product...">{{ $product->description }}</textarea>
         <div id="product_desc-error-container"></div>
       </div>
     </div>
+
     <div class="col-md-12">
-      <div class="mb-3 not-required">
-        <label class="form-label">Product Details</label>
+      <div class="not-required">
+        <div class="d-flex align-items-center justify-content-between mb-1">
+          <label class="form-label faq-field-label mb-0">Product Details</label>
+          <span class="faq-optional-tag">Optional</span>
+        </div>
         <div id="product_details" name="product_details"></div>
       </div>
     </div>
+
     <div class="col-md-12">
-      <div class="mb-3 not-required">
-        <label class="form-label">Specifications</label>
+      <div class="not-required">
+        <div class="d-flex align-items-center justify-content-between mb-1">
+          <label class="form-label faq-field-label mb-0">Specifications</label>
+          <span class="faq-optional-tag">Optional</span>
+        </div>
         <div id="specifications" name="specifications"></div>
       </div>
     </div>
+
     <div class="col-md-12">
-      <div class="mb-3 not-required">
-        <label class="form-label">Care & Maintenances</label>
+      <div class="not-required">
+        <div class="d-flex align-items-center justify-content-between mb-1">
+          <label class="form-label faq-field-label mb-0">Care & Maintenances</label>
+          <span class="faq-optional-tag">Optional</span>
+        </div>
         <div id="care_maintenance" name="care_maintenance"></div>
       </div>
     </div>
+
     <div class="col-md-12">
-      <div class="mb-3 not-required">
-        <label class="form-label">Warranty</label>
+      <div class="not-required">
+        <div class="d-flex align-items-center justify-content-between mb-1">
+          <label class="form-label faq-field-label mb-0">Warranty</label>
+          <span class="faq-optional-tag">Optional</span>
+        </div>
         <div id="warranty" name="warranty"></div>
       </div>
     </div>
   </div>
-  <div class="row">
-    <div class="col-md-12">
-      <div class="d-flex justify-content-between align-items-center">
-        <div class="back-btn"><a href="{{ route('admin.products') }}" title="Back"
-            class="d-flex justify-content-start align-items-center font-16"><i
-              class="uil-angle-left font-18 me-1"></i>Back</a>
-        </div>
-        <button type="submit" class="btn btn-primary">Save & Continue</button>
-      </div>
-    </div>
+
+  <div class="product-form-footer justify-content-end">
+    <a href="{{ route('admin.products') }}" title="Back" class="modern-btn-outline">
+      <i class="ri-arrow-left-line"></i> Back
+    </a>
+    <button type="submit" class="modern-btn-primary">
+      Save &amp; Continue <i class="ri-arrow-right-line"></i>
+    </button>
   </div>
 </form>
 @push('component-scripts')

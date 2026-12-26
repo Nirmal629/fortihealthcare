@@ -4,118 +4,102 @@
 @endsection
 @section('content')
     <x-breadcrumb :pageTitle="$pageTitle" :skipLevels="$reward->id ? [1] : []" />
-    <x-form-card :formTitle="$cardHeader" :backRoute="route('admin.scratch-card-rewards')" :formId="'rewardForm'">
-        <div class="row">
-            {{-- <div class="col-md-4">
-                <div class="mb-3 required">
-                    <label for="type" class="form-label">Reward Type</label>
-                    <select name="type" id="type" class="form-select select2" required>
-                        <option value="">Select a Type</option>
-                        @foreach(['fixed' => 'Fixed Discount', 'percentage' => 'Percentage Discount', 'coupon' => 'Coupon'] as $value => $label)
-                            <option value="{{ $value }}" {{ ($reward->type ?? '') == $value ? 'selected' : '' }}>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </div>
-            </div> --}}
-             <div class="col-md-4">
-                <div class="mb-3 required">
-                    <label for="type" class="form-label">Reward Type</label>
-                    <select name="type" id="type" class="form-select select2" required>
-                        <option value="">Select a Type</option>
-                        @foreach(['coupon' => 'Coupon'] as $value => $label)
-                            <option value="{{ $value }}" {{ ($reward->type ?? '') == $value ? 'selected' : '' }}>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </div>
-            </div>
+    <div class="faq-form-page">
+        <x-form-card :formTitle="$cardHeader" :backRoute="route('admin.scratch-card-rewards')" :formId="'rewardForm'">
+            <div class="faq-form-grid">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="required">
+                            <label for="type" class="form-label faq-field-label mb-1">Reward Type</label>
+                            <select name="type" id="type" class="form-select select2 faq-field-control" required>
+                                <option value="">Select a Type</option>
+                                @foreach(['coupon' => 'Coupon'] as $value => $label)
+                                    <option value="{{ $value }}" {{ ($reward->type ?? '') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
 
-            <div class="col-md-4">
-                <div class="mb-3 required">
-                    <label for="value" class="form-label">Amount</label>
-                    <input type="text" name="value" id="value" class="form-control only-pricing"
-                           value="{{ $reward->value ?? '' }}"  placeholder="e.g. 100.00">
-                    {{-- <span class="text-muted">E.g., 5.00 for $5 off, 10.00 for 10% off, or 0.00 for coupons</span> --}}
-                </div>
-            </div>
+                    <div class="col-md-4">
+                        <div class="required">
+                            <label for="value" class="form-label faq-field-label mb-1">Amount</label>
+                            <input type="text" name="value" id="value" class="form-control faq-field-control only-pricing"
+                                   value="{{ $reward->value ?? '' }}" placeholder="e.g. 100.00">
+                        </div>
+                    </div>
 
-            {{-- <div class="col-md-4" id="coupon_code_container" style="display: {{ ($reward->type ?? '') === 'coupon' ? 'block' : 'none' }};">
-                <div class="mb-3 required">
-                    <label for="coupon_code" class="form-label">Coupon Code</label>
-                    <div class="input-group">
-                        <input type="text" name="coupon_code" id="coupon_code" class="form-control"
-                               value="{{ isset($reward->conditions['coupon_code']) ? $reward->conditions['coupon_code'] : '' }}"
-                               {{ ($reward->type ?? '') === 'coupon' ? 'required' : '' }}>
-                        <button type="button" id="generate_coupon" class="btn btn-success">Generate</button>
+                    <div class="col-md-4" id="coupon_code_container" style="display: {{ ($reward->type ?? '') === 'coupon' ? 'block' : 'none' }};">
+                        <div class="required">
+                            <label for="coupon_code" class="form-label faq-field-label mb-1">Coupon Code</label>
+                            <div class="input-group faq-input-group">
+                                <input type="text" name="coupon_code" id="coupon_code" class="form-control faq-field-control"
+                                       placeholder="e.g. SAVE100"
+                                       value="{{ $reward->coupon_code ?? '' }}"
+                                       {{ ($reward->type ?? '') === 'coupon' ? 'required' : '' }}>
+                                <button type="button" id="generate_coupon" class="btn btn-success">Generate</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="required">
+                            <label for="reward_valid_from" class="form-label faq-field-label mb-1">Valid From</label>
+                            <input type="text" class="form-control faq-field-control datepicker" name="valid_from" id="reward_valid_from"
+                                   placeholder="dd/mm/yyyy"
+                                   value="{{ $reward->valid_from ? formatDate($reward->valid_from,'d/m/Y') : '' }}" autocomplete="new-date">
+                            <div id="valid_from-error-container" class="invalid-feedback"></div>
+                            <small class="faq-field-hint d-block mt-1">Start date</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="required">
+                            <label for="reward_valid_to" class="form-label faq-field-label mb-1">Valid To</label>
+                            <input type="text" class="form-control faq-field-control datepicker" name="valid_to" id="reward_valid_to"
+                                   placeholder="dd/mm/yyyy"
+                                   value="{{ $reward->valid_to ? formatDate($reward->valid_to,'d/m/Y') : '' }}" autocomplete="new-date">
+                            <div id="valid_to-error-container" class="invalid-feedback"></div>
+                            <small class="faq-field-hint d-block mt-1">End date</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="required">
+                            <label for="validity_period" class="form-label faq-field-label mb-1">Validity Period (Days)</label>
+                            <input type="text" name="validity_period" id="validity_period" class="form-control faq-field-control only-integers"
+                                   placeholder="e.g. 15"
+                                   value="{{ $reward->validity_period ?? 15 }}">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="required">
+                            <label for="product_type" class="form-label faq-field-label mb-1">Product Eligibility</label>
+                            <select name="product_type" id="product_type" class="form-select select2 faq-field-control">
+                                <option value="any" {{ isset($reward->conditions['product']) && $reward->conditions['product'] === 'any' ? 'selected' : '' }}>Any Product</option>
+                                <option value="specific" {{ isset($reward->conditions['product_ids']) ? 'selected' : '' }}>Specific Products</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6" id="product_ids_container" style="display: {{ isset($reward->conditions['product_ids']) ? 'block' : 'none' }};">
+                        <div>
+                            <label for="product_ids" class="form-label faq-field-label mb-1">Product Selection</label>
+                            <select name="product_ids[]" id="product_ids" class="form-select select2 faq-field-control" multiple>
+                                @foreach($products as $product)
+                                    <option value="{{ $product->id }}"
+                                            {{ isset($reward->conditions['product_ids']) && in_array($product->id, $reward->conditions['product_ids']) ? 'selected' : '' }}>
+                                        {{ $product->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <span class="faq-field-hint d-block mt-1">Select multiple products if specific</span>
+                        </div>
                     </div>
                 </div>
-            </div> --}}
-
-            <div class="col-md-4" id="coupon_code_container" style="display: {{ ($reward->type ?? '') === 'coupon' ? 'block' : 'none' }};">
-                <div class="mb-3 required">
-                    <label for="coupon_code" class="form-label">Coupon Code</label>
-                    <div class="input-group">
-                        <input type="text" name="coupon_code" id="coupon_code" class="form-control"
-                               value="{{ $reward->coupon_code ?? '' }}"
-                               {{ ($reward->type ?? '') === 'coupon' ? 'required' : '' }}>
-                        <button type="button" id="generate_coupon" class="btn btn-success">Generate</button>
-                    </div>
-                </div>
             </div>
-
-            <div class="col-md-4">
-                <div class="mb-3 required">
-                    <label for="reward_valid_from" class="form-label">Valid From</label>
-                    <input type="text" class="form-control datepicker" name="valid_from" id="reward_valid_from"
-                           value="{{ $reward->valid_from ? formatDate($reward->valid_from,'d/m/Y') : '' }}" autocomplete="new-date">
-                    <div id="valid_from-error-container" class="invalid-feedback"></div>
-                    <small class="form-text text-muted">Start date</small>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="mb-3 required">
-                    <label for="reward_valid_to" class="form-label">Valid To</label>
-                    <input type="text" class="form-control datepicker" name="valid_to" id="reward_valid_to"
-                           value="{{ $reward->valid_to ? formatDate($reward->valid_to,'d/m/Y') : '' }}" autocomplete="new-date">
-                    <div id="valid_to-error-container" class="invalid-feedback"></div>
-                    <small class="form-text text-muted">End date</small>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="mb-3 required">
-                    <label for="validity_period" class="form-label">Validity Period (Days)</label>
-                    <input type="text" name="validity_period" id="validity_period" class="form-control only-integers"
-                           value="{{ $reward->validity_period ?? 15 }}" >
-                </div>
-            </div>
-
-            <div class="col-md-6">
-                <div class="mb-3 required">
-                    <label for="product_type" class="form-label">Product Eligibility</label>
-                    <select name="product_type" id="product_type" class="form-select select2">
-                        <option value="any" {{ isset($reward->conditions['product']) && $reward->conditions['product'] === 'any' ? 'selected' : '' }}>Any Product</option>
-                        <option value="specific" {{ isset($reward->conditions['product_ids']) ? 'selected' : '' }}>Specific Products</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="col-md-6" id="product_ids_container" style="display: {{ isset($reward->conditions['product_ids']) ? 'block' : 'none' }};">
-                <div class="mb-3">
-                    <label for="product_ids" class="form-label">Product Selection</label>
-                    <select name="product_ids[]" id="product_ids" class="form-select select2" multiple>
-                        @foreach($products as $product)
-                            <option value="{{ $product->id }}"
-                                    {{ isset($reward->conditions['product_ids']) && in_array($product->id, $reward->conditions['product_ids']) ? 'selected' : '' }}>
-                                {{ $product->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                    <span class="text-muted">Select multiple products if specific</span>
-                </div>
-            </div>
-        </div>
-    </x-form-card>
+        </x-form-card>
+    </div>
 @endsection
 @push('component-styles')
   <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">

@@ -5,12 +5,24 @@ namespace App\Livewire\System;
 use App\Models\SubModule;
 use App\Livewire\BaseComponent;
 use App\Models\Module;
+use Carbon\Carbon;
 use Vinkla\Hashids\Facades\Hashids;
 
 class SubModuleTable extends BaseComponent // For Pagination and Export CSV
 {
   public $filename = '';
   public $moduleID;
+
+  protected array $sortableColumns = [
+    'module_id',
+    'name',
+    'sequence',
+    'status',
+    'created_by',
+    'updated_by',
+    'created_at',
+    'updated_at',
+  ];
 
   public $columnsWithAliases = [
     'sl'           => 'Sl.',
@@ -28,10 +40,41 @@ class SubModuleTable extends BaseComponent // For Pagination and Export CSV
   {
     $this->listeners = array_merge($this->listeners, [
       'moduleChangedComponent' => 'moduleChanged',
+      'applySubModuleFilters' => 'applySubModuleFilters',
     ]);
 
     $this->sortColumn = 'module_id';
     $this->sortDirection = 'ASC';
+  }
+
+  public function updatingSearch()
+  {
+    $this->resetPage();
+  }
+
+  public function clearSearch()
+  {
+    $this->search = '';
+    $this->resetPage();
+  }
+
+  public function clearModuleFilter()
+  {
+    $this->moduleID = null;
+    $this->resetPage();
+  }
+
+  public function clearDateFilter()
+  {
+    $this->startDate = null;
+    $this->endDate = null;
+    $this->resetPage();
+  }
+
+  public function updateDateRange($start = null, $end = null)
+  {
+    parent::updateDateRange($start, $end);
+    $this->resetPage();
   }
 
   public function moduleChanged($moduleId = null)
@@ -40,25 +83,60 @@ class SubModuleTable extends BaseComponent // For Pagination and Export CSV
     $this->resetPage();
   }
 
+  public function applySubModuleFilters($search = '', $moduleId = '', $startDate = null, $endDate = null)
+  {
+    $this->search = trim((string) $search);
+    $this->moduleID = !empty($moduleId) ? (Hashids::decode((string) $moduleId)[0] ?? null) : null;
+
+    if (!empty($startDate) && !empty($endDate)) {
+      try {
+        $start = Carbon::parse($startDate)->startOfDay();
+        $end = Carbon::parse($endDate)->endOfDay();
+        if ($start->gt($end)) {
+          [$start, $end] = [$end->copy()->startOfDay(), $start->copy()->endOfDay()];
+        }
+        $this->startDate = $start->format('Y-m-d H:i:s');
+        $this->endDate = $end->format('Y-m-d H:i:s');
+      } catch (\Throwable $e) {
+        $this->startDate = null;
+        $this->endDate = null;
+      }
+    } else {
+      $this->startDate = null;
+      $this->endDate = null;
+    }
+
+    $this->resetPage();
+  }
+
   public function refresh()
   {
-    parent::refresh();
+    $this->search = '';
     $this->moduleID = null;
+    $this->startDate = null;
+    $this->endDate = null;
+    $this->sortColumn = 'module_id';
+    $this->sortDirection = 'ASC';
+    $this->resetPage();
+    $this->dispatch('submodules-table-refreshed');
   }
 
   public function getQuery($filtered = false)
   {
-    $query = SubModule::with('module')->orderBy($this->sortColumn, $this->sortDirection);
+    $sortCol = in_array($this->sortColumn, $this->sortableColumns, true) ? $this->sortColumn : 'module_id';
+    $sortDir = strtoupper((string) $this->sortDirection) === 'DESC' ? 'DESC' : 'ASC';
+
+    $query = SubModule::with('module')->orderBy($sortCol, $sortDir);
 
     if (!empty($this->moduleID)) {
       $query->where('module_id', $this->moduleID);
     }
 
     if ($filtered) {
-      $query->when(trim((string) $this->search) !== '', function ($query) {
-        $query->where(function ($q) {
-          $q->search($this->search);
-        });
+      $searchTerm = trim((string) $this->search);
+
+      $query->when($searchTerm !== '', function ($q) use ($searchTerm) {
+        $q->search($searchTerm);
       })
         ->when($this->startDate && $this->endDate, function ($query) {
           $query->where(function ($q) {

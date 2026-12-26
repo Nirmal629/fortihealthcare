@@ -4,10 +4,23 @@ namespace App\Livewire\System;
 
 use App\Livewire\BaseComponent;
 use App\Models\PaymentSettings;
+use Carbon\Carbon;
 
 class PaymentsTable extends BaseComponent
 {
   public $filename = '';
+
+  protected array $sortableColumns = [
+    'id',
+    'gateway_name',
+    'gateway_mode',
+    'gateway_key',
+    'status',
+    'created_by',
+    'updated_by',
+    'created_at',
+    'updated_at',
+  ];
 
   public $columnsWithAliases = [
     'sl'              => 'Sl.',
@@ -23,15 +36,87 @@ class PaymentsTable extends BaseComponent
   ];
   public function __construct()
   {
+    $this->listeners = array_merge($this->listeners, [
+      'applyPaymentFilters' => 'applyPaymentFilters',
+    ]);
+
     $this->sortColumn = 'gateway_name';
     $this->sortDirection = 'ASC';
   }
+
+  public function updatingSearch()
+  {
+    $this->resetPage();
+  }
+
+  public function clearSearch()
+  {
+    $this->search = '';
+    $this->resetPage();
+  }
+
+  public function clearDateFilter()
+  {
+    $this->startDate = null;
+    $this->endDate = null;
+    $this->resetPage();
+  }
+
+  public function updateDateRange($start = null, $end = null)
+  {
+    parent::updateDateRange($start, $end);
+    $this->resetPage();
+  }
+
+  public function applyPaymentFilters($search = '', $startDate = null, $endDate = null)
+  {
+    $this->search = trim((string) $search);
+
+    if (!empty($startDate) && !empty($endDate)) {
+      try {
+        $start = Carbon::parse($startDate)->startOfDay();
+        $end = Carbon::parse($endDate)->endOfDay();
+        if ($start->gt($end)) {
+          [$start, $end] = [$end->copy()->startOfDay(), $start->copy()->endOfDay()];
+        }
+        $this->startDate = $start->format('Y-m-d H:i:s');
+        $this->endDate = $end->format('Y-m-d H:i:s');
+      } catch (\Throwable $e) {
+        $this->startDate = null;
+        $this->endDate = null;
+      }
+    } else {
+      $this->startDate = null;
+      $this->endDate = null;
+    }
+
+    $this->resetPage();
+  }
+
+  public function refresh()
+  {
+    $this->search = '';
+    $this->startDate = null;
+    $this->endDate = null;
+    $this->sortColumn = 'gateway_name';
+    $this->sortDirection = 'ASC';
+    $this->resetPage();
+    $this->dispatch('payments-table-refreshed');
+  }
+
   public function getQuery($filtered = false)
   {
-    $query = PaymentSettings::orderBy($this->sortColumn, $this->sortDirection);
+    $sortCol = in_array($this->sortColumn, $this->sortableColumns, true) ? $this->sortColumn : 'gateway_name';
+    $sortDir = strtoupper((string) $this->sortDirection) === 'DESC' ? 'DESC' : 'ASC';
+
+    $query = PaymentSettings::orderBy($sortCol, $sortDir);
 
     if ($filtered) {
-      $query->search($this->search)
+      $searchTerm = trim((string) $this->search);
+
+      $query->when($searchTerm !== '', function ($q) use ($searchTerm) {
+        $q->search($searchTerm);
+      })
         ->when($this->startDate && $this->endDate, function ($query) {
           $query->where(function ($q) {
             $q->whereBetween('created_at', [$this->startDate, $this->endDate])

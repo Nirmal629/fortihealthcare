@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Http\JsonResponse;
 use Vinkla\Hashids\Facades\Hashids;
@@ -73,6 +74,16 @@ class State extends Model
   public function country()
   {
     return $this->belongsTo(Country::class);
+  }
+
+  public function createdBy(): BelongsTo
+  {
+    return $this->belongsTo(Admin::class, 'created_by');
+  }
+
+  public function updatedBy(): BelongsTo
+  {
+    return $this->belongsTo(Admin::class, 'updated_by');
   }
 
   /**
@@ -158,15 +169,64 @@ class State extends Model
     ] : null;
   }
 
-  public static function scopeSearch($query, $search)
+  public function scopeSearch($query, $search)
   {
-    return $query->where('name', 'like', '%' . $search . '%')
-      ->orWhereHas('country', function ($query) use ($search) {
-        $query->where('name', 'like', '%' . $search . '%');
-      })
-      ->orWhereHas('country', function ($query) use ($search) {
-        $query->where('code', 'like', '%' . $search . '%');
-      });
+    $term = trim((string) $search);
+    if ($term === '') {
+      return $query;
+    }
+
+    $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term);
+    $like = '%' . $escaped . '%';
+    $tokens = preg_split('/\s+/', $term, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+    return $query->where(function ($q) use ($like, $tokens) {
+      $q->where('states.name', 'like', $like)
+        ->orWhereHas('country', function ($countryQuery) use ($like, $tokens) {
+          $countryQuery->where('name', 'like', $like)
+            ->orWhere('code', 'like', $like);
+
+          if (count($tokens) > 1) {
+            $countryQuery->orWhere(function ($tokenGroup) use ($tokens) {
+              foreach ($tokens as $token) {
+                $tokenLike = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $token) . '%';
+                $tokenGroup->where('name', 'like', $tokenLike);
+              }
+            });
+          }
+        });
+
+      if (count($tokens) > 1) {
+        $q->orWhere(function ($nameTokensQuery) use ($tokens) {
+          foreach ($tokens as $token) {
+            $tokenLike = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $token) . '%';
+            $nameTokensQuery->where('states.name', 'like', $tokenLike);
+          }
+        });
+      }
+
+      $matchAdmin = function ($adminQuery) use ($like, $tokens) {
+        $adminQuery->where('first_name', 'like', $like)
+          ->orWhere('middle_name', 'like', $like)
+          ->orWhere('last_name', 'like', $like);
+
+        if (count($tokens) > 1) {
+          $adminQuery->orWhere(function ($tokenGroup) use ($tokens) {
+            foreach ($tokens as $token) {
+              $tokenLike = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $token) . '%';
+              $tokenGroup->where(function ($part) use ($tokenLike) {
+                $part->where('first_name', 'like', $tokenLike)
+                  ->orWhere('middle_name', 'like', $tokenLike)
+                  ->orWhere('last_name', 'like', $tokenLike);
+              });
+            }
+          });
+        }
+      };
+
+      $q->orWhereHas('createdBy', $matchAdmin)
+        ->orWhereHas('updatedBy', $matchAdmin);
+    });
   }
 
   public function addresses()

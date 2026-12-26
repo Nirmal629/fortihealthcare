@@ -26,82 +26,99 @@
 @endpush
 <form id="product-variant-form" class="mb-3" style="display: none;" enctype="multipart/form-data">
   @csrf
-  <div class="row">
+  <div class="row g-3">
     <div class="col-md-6">
-      <div class="mb-3 required">
-        <label for="variant_name" class="form-label">Variant Name</label>
-        <input type="text" name="variant_name" id="variant_name" class="form-control" value="">
+      <div class="required">
+        <label for="variant_name" class="form-label faq-field-label mb-1">Variant Name</label>
+        <input type="text" name="variant_name" id="variant_name" class="form-control faq-field-control" value="">
         <div class="error-container" id="variant_name-error"></div>
       </div>
     </div>
     <div class="col-md-6">
-      <div class="mb-3 required">
-        <label for="sku" class="form-label">SKU</label>
-        <input type="text" name="sku" id="sku" class="form-control uppercase-slug" value="">
+      <div class="required">
+        <label for="sku" class="form-label faq-field-label mb-1">SKU</label>
+        <input type="text" name="sku" id="sku" class="form-control faq-field-control uppercase-slug" value="">
         <div class="error-container" id="sku-error"></div>
       </div>
     </div>
     <div class="col-md-3">
-      <div class="mb-3 required">
-        <label for="regular_price" class="form-label">Regular Price</label>
-        <input type="text" name="regular_price" id="regular_price" class="form-control only-pricing" value="">
+      <div class="required">
+        <label for="regular_price" class="form-label faq-field-label mb-1">Regular Price</label>
+        <input type="text" name="regular_price" id="regular_price"
+          class="form-control faq-field-control only-pricing" value="">
         <div class="error-container" id="regular_price-error"></div>
       </div>
     </div>
     <div class="col-md-3">
-      <div class="mb-3 not-required">
-        <label for="sale_price" class="form-label">Sale Price</label>
-        <input type="text" name="sale_price" id="sale_price" class="form-control only-pricing" value="">
+      <div class="not-required">
+        <div class="d-flex align-items-center justify-content-between mb-1">
+          <label for="sale_price" class="form-label faq-field-label mb-0">Sale Price</label>
+          <span class="faq-optional-tag">Optional</span>
+        </div>
+        <input type="text" name="sale_price" id="sale_price"
+          class="form-control faq-field-control only-pricing" value="">
         <div class="error-container" id="sale_price-error"></div>
         <span class="text-muted discount-text" id="discount"></span>
       </div>
     </div>
     <div class="col-md-6">
-      <div class="mb-3 not-required">
-        <label for="sale_date" class="form-label">Sale Date Range <i class="ri-information-line ms-1"
-            data-bs-toggle="tooltip" data-bs-placement="bottom"
-            data-bs-title="Sale price will be active only within the selected date range. Leave it blank to apply the sale price at all times."></i></label>
-        <div class="d-flex me-2">
-          <div class="input-group font-14">
-            <span class="input-group-text bg-white">
-              <i class="mdi mdi-calendar-range font-14 d-flex me-2"></i>
-            </span>
-            <input type="text" class="form-control font-14 sale-date-range" id="sale_date" name="sale_date" />
-          </div>
+      <div class="not-required">
+        <div class="d-flex align-items-center justify-content-between mb-1">
+          <label for="sale_date" class="form-label faq-field-label mb-0">Sale Date Range <i class="ri-information-line ms-1"
+              data-bs-toggle="tooltip" data-bs-placement="bottom"
+              data-bs-title="Sale price will be active only within the selected date range. Leave it blank to apply the sale price at all times."></i></label>
+          <span class="faq-optional-tag">Optional</span>
+        </div>
+        <div class="input-group faq-input-group font-14">
+          <span class="input-group-text">
+            <i class="mdi mdi-calendar-range font-14 d-flex"></i>
+          </span>
+          <input type="text" class="form-control faq-field-control font-14 sale-date-range" id="sale_date" name="sale_date" />
         </div>
       </div>
       <input type="hidden" name="variant_id" id="variant_id" value="">
     </div>
     <div class="col-md-3">
-      <div class="mb-3 required">
-        <label for="stock" class="form-label">Stock</label>
-        <input type="text" name="stock" id="stock" class="form-control only-integers" value="">
+      <div class="required">
+        <label for="stock" class="form-label faq-field-label mb-1">Stock</label>
+        <input type="text" name="stock" id="stock"
+          class="form-control faq-field-control only-integers" value="">
         <div class="error-container" id="stock-error"></div>
       </div>
     </div>
     <div class="col-md-3">
-      <div class="mb-3 not-required">
-        <label for="threshold" class="form-label">Threshold <i class="ri-information-line ms-1" data-bs-toggle="tooltip"
-            data-bs-placement="bottom" data-bs-title="Will notify when stock reaches this value"></i></label>
-        <input type="text" name="threshold" id="threshold" class="form-control only-integers" value="0">
+      <div class="not-required">
+        <div class="d-flex align-items-center justify-content-between mb-1">
+          <label for="threshold" class="form-label faq-field-label mb-0">Threshold <i class="ri-information-line ms-1" data-bs-toggle="tooltip"
+              data-bs-placement="bottom" data-bs-title="Will notify when stock reaches this value"></i></label>
+          <span class="faq-optional-tag">Optional</span>
+        </div>
+        <input type="text" name="threshold" id="threshold"
+          class="form-control faq-field-control only-integers" value="0">
         <div class="error-container" id="threshold-error"></div>
       </div>
     </div>
     <div class="col-md-3">
-      <div class="mb-3 not-required">
-        <label for="max_selling_quantity" class="form-label">Max Purchase Limit
-          <i class="ri-information-line ms-1" data-bs-toggle="tooltip" data-bs-placement="bottom"
-            data-bs-title="Keep it 0 if no purchase limit"></i>
-        </label>
+      <div class="not-required">
+        <div class="d-flex align-items-center justify-content-between mb-1">
+          <label for="max_selling_quantity" class="form-label faq-field-label mb-0">Max Purchase Limit
+            <i class="ri-information-line ms-1" data-bs-toggle="tooltip" data-bs-placement="bottom"
+              data-bs-title="Keep it 0 if no purchase limit"></i>
+          </label>
+          <span class="faq-optional-tag">Optional</span>
+        </div>
         <input type="text" name="max_selling_quantity" id="max_selling_quantity"
-          class="form-control only-integers" value="0">
+          class="form-control faq-field-control only-integers" value="0">
         <div class="error-container" id="max_selling_quantity-error"></div>
       </div>
     </div>
     <div class="col-md-12">
-      <div class="mb-3 not-required">
-        <label for="product_images" class="form-label">Product Images</label>
-        <div id="product_images_dropzone" class="dropzone border rounded p-3 bg-light">
+      <div class="not-required">
+        <div class="d-flex align-items-center justify-content-between mb-1">
+          <label for="product_images" class="form-label faq-field-label mb-0">Product Images</label>
+          <span class="faq-optional-tag">Optional</span>
+        </div>
+        <div id="product_images_dropzone" class="dropzone product-dropzone p-3">
           <div class="dz-message needsclick">
             <i class="h1 text-muted ri-upload-cloud-2-line"></i>
             <h3>Drop files here or click to upload.</h3>
@@ -119,9 +136,9 @@
     <input type="hidden" name="default_image_index" id="default_image_index" value="">
     <input type="hidden" name="default_image" id="default_image" value="">
     <div class="col-md-12">
-      <div class="d-flex justify-content-end align-items-center">
-        <button type="button" id="cancelBtn" class="btn btn-secondary me-2">Cancel</button>
-        <button type="submit" class="btn btn-primary">Submit</button>
+      <div class="d-flex justify-content-end align-items-center gap-2">
+        <button type="button" id="cancelBtn" class="modern-btn-outline">Cancel</button>
+        <button type="submit" class="modern-btn-primary">Submit</button>
       </div>
     </div>
   </div>

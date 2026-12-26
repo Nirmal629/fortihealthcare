@@ -4,14 +4,11 @@
 @endsection --}}
 @section('content')
     <x-breadcrumb :pageTitle="$pageTitle" :skipLevels=[] />
-    <x-list-card :cardHeader="$cardHeader" :baseRoute="'admin.customer-rewards'">
-        <livewire:system.customer-reward-table />
-    </x-list-card>
+    <div class="dashboard-order-summary modules-list-page">
+        <x-list-card :cardHeader="$cardHeader" :baseRoute="'admin.customer-rewards'" :addBtnShow="false" :exportBtnShow="false" :headerShow="false">
+            <livewire:system.customer-reward-table />
+        </x-list-card>
+    </div>
 @endsection
 @section('page-scripts')
-  <script>
-    $(document).ready(function() {
-      $('#addBtn').attr('style', 'display: none !important');
-    });
-  </script>
 @endsection

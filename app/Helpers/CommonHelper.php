@@ -12,10 +12,40 @@ use App\Models\Product;
 use Jenssegers\Agent\Agent;
 
 
+if (! function_exists('appHasTable')) {
+  function appHasTable(string $table): bool
+  {
+    static $tableExistsCache = [];
+    if (!array_key_exists($table, $tableExistsCache)) {
+      $tableExistsCache[$table] = Schema::hasTable($table);
+    }
+    return $tableExistsCache[$table];
+  }
+}
+
+if (! function_exists('getMemoizedSettingValue')) {
+  function getMemoizedSettingValue(string $key): ?string
+  {
+    static $reqId = null;
+    static $settings = [];
+    $currentReqId = app()->bound('request') ? spl_object_id(request()) : 0;
+    if ($reqId !== $currentReqId) {
+      $reqId = $currentReqId;
+      $settings = [];
+    }
+    if (!array_key_exists($key, $settings)) {
+      $settings[$key] = appHasTable('site_settings')
+        ? SiteSetting::where('key', $key)->value('value')
+        : null;
+    }
+    return $settings[$key];
+  }
+}
+
 if (! function_exists('user')) {
   function user($guard = null)
   {
-    if (!Schema::hasTable('admins'))
+    if (!appHasTable('admins'))
       return null;
 
     $authUser = auth()->guard($guard)->user();
@@ -54,26 +84,40 @@ if (!function_exists('getUserAgentInfo')) {
 if (! function_exists('userNameById')) {
   function userNameById($guard = null, $id = 0)
   {
-    if (!Schema::hasTable('admins') || empty($id)) {
+    if (empty($id) || !appHasTable('admins')) {
       return 'N/A';
     }
+
+    static $reqId = null;
+    static $cache = [];
+    $currentReqId = app()->bound('request') ? spl_object_id(request()) : 0;
+    if ($reqId !== $currentReqId) {
+      $reqId = $currentReqId;
+      $cache = [];
+    }
+
+    $cacheKey = ($guard ?? 'user') . ':' . $id;
+    if (array_key_exists($cacheKey, $cache)) {
+      return $cache[$cacheKey];
+    }
+
     $name = $guard == 'admin' ?
       Admin::where('id', $id)->first(['first_name', 'middle_name', 'last_name']) :
       User::where('id', $id)->first(['first_name', 'middle_name', 'last_name']);
 
     if (!$name) {
-      return 'N/A';
+      return $cache[$cacheKey] = 'N/A';
     }
 
     $fullName = trim($name->first_name . ' ' . ($name->middle_name ?? '') . ' ' . ($name->last_name ?? ''));
-    return !empty($fullName) ? $fullName : 'N/A';
+    return $cache[$cacheKey] = (!empty($fullName) ? $fullName : 'N/A');
   }
 }
 
 if (! function_exists('userDetailById')) {
   function userDetailById($guard = null, $id = 0)
   {
-    if (!Schema::hasTable('admins') || empty($id))
+    if (empty($id) || !appHasTable('admins'))
       return null;
 
     $detail = $guard == 'admin' ?
@@ -87,10 +131,7 @@ if (! function_exists('userDetailById')) {
 if (!function_exists('siteLogo')) {
   function siteLogo()
   {
-    if (!Schema::hasTable('site_settings')) {
-      return null; // Return a default value instead of crashing
-    }
-    $logo = SiteSetting::where('key', 'site_logo')->value('value');
+    $logo = getMemoizedSettingValue('site_logo');
     // return $logo ? url('public/storage/uploads/site/logo/' . $logo) : asset('public/backend/assetss/images/logo-dark.png');
     return $logo ? asset('public/uploads/site/logo/' . $logo) : asset('public/frontend/assets/img/New_World.png');
   }
@@ -98,18 +139,13 @@ if (!function_exists('siteLogo')) {
 if (!function_exists('siteNewLogo')) {
   function siteNewLogo()
   {
-    if (!Schema::hasTable('site_settings')) {
-    //   return public_path('frontend/assets/img/New_World.png');
-          return asset('public/frontend/assets/img/New_World.png');
-
+    if (!appHasTable('site_settings')) {
+      return asset('public/frontend/assets/img/New_World.png');
     }
 
-    $logo = SiteSetting::where('key', 'site_logo')->value('value');
+    $logo = getMemoizedSettingValue('site_logo');
 
-    // return $logo
-    //   ? public_path('storage/uploads/site/logo/' . $logo)
-    //   : public_path('frontend/assets/img/New_World.png');
-     return $logo
+    return $logo
       ? asset('public/uploads/site/logo/' . $logo)
       : asset('public/frontend/assets/img/New_World.png');
   }
@@ -148,10 +184,7 @@ if (!function_exists('getStatusesLog')) {
 if (!function_exists('dashboardSmallLogo')) {
   function dashboardSmallLogo()
   {
-    if (!Schema::hasTable('site_settings')) {
-      return null; // Return a default value instead of crashing
-    }
-    $logo = SiteSetting::where('key', 'dashboard_small_logo')->value('value');
+    $logo = getMemoizedSettingValue('dashboard_small_logo');
     // return $logo ? url('public/storage/uploads/site/logo/' . $logo) : asset('public/backend/assetss/images/logo-dark-sm.png');
     return $logo ? url('public/uploads/site/logo/' . $logo) : asset('public/backend/assetss/images/logo-dark-sm.png');
   }
@@ -160,19 +193,29 @@ if (!function_exists('dashboardSmallLogo')) {
 if (!function_exists('userImageById')) {
   function userImageById($guard = null, $id = 0)
   {
-    if (!Schema::hasTable('admins')) {
+    if (empty($id) || !appHasTable('admins')) {
       return [
         'image'     => asset('public/backend/assetss/images/users/avatar-1.jpg'),
         'thumbnail' => asset('public/backend/assetss/images/users/avatar-1.jpg'),
       ];
     }
 
-    $user = null;
-    if (!empty($id)) {
-      $user = $guard == 'admin'
-        ? Admin::where('id', $id)->first(['avatar', 'first_name', 'last_name'])
-        : User::where('id', $id)->first(['avatar', 'first_name', 'last_name']);
+    static $reqId = null;
+    static $cache = [];
+    $currentReqId = app()->bound('request') ? spl_object_id(request()) : 0;
+    if ($reqId !== $currentReqId) {
+      $reqId = $currentReqId;
+      $cache = [];
     }
+
+    $cacheKey = ($guard ?? 'user') . ':' . $id;
+    if (array_key_exists($cacheKey, $cache)) {
+      return $cache[$cacheKey];
+    }
+
+    $user = $guard == 'admin'
+      ? Admin::where('id', $id)->first(['avatar', 'first_name', 'last_name'])
+      : User::where('id', $id)->first(['avatar', 'first_name', 'last_name']);
 
     $imageName = $user ? $user->avatar : null;
 
@@ -180,7 +223,7 @@ if (!function_exists('userImageById')) {
       $imagePath = 'public/uploads/' . $guard . '/profile/' . $imageName;
       $thumbnailPath = 'public/uploads/' . $guard . '/profile/thumbnail/' . $imageName;
 
-      return [
+      return $cache[$cacheKey] = [
         'image'     => url($imagePath),
         'thumbnail' => url($thumbnailPath),
       ];
@@ -201,7 +244,7 @@ if (!function_exists('userImageById')) {
         </svg>
       ");
 
-      return [
+      return $cache[$cacheKey] = [
         'image'     => "data:image/svg+xml;base64,{$svg}",
         'thumbnail' => "data:image/svg+xml;base64,{$svg}",
       ];
@@ -232,7 +275,7 @@ if (!function_exists('userAvtarImageById')) {
       $imagePath = 'public/uploads/' . $guard . '/profile/' . $imageName;
       $thumbnailPath = 'public/uploads/' . $guard . '/profile/thumbnail/' . $imageName;
 
-      return [
+      return $cache[$cacheKey] = [
         'image'     => url($imagePath),
         'thumbnail' => url($thumbnailPath),
       ];
@@ -253,7 +296,7 @@ if (!function_exists('userAvtarImageById')) {
         </svg>
       ");
 
-      return [
+      return $cache[$cacheKey] = [
         'image'     => "data:image/svg+xml;base64,{$svg}",
         'thumbnail' => "data:image/svg+xml;base64,{$svg}",
       ];

@@ -1,24 +1,79 @@
+@php
+  $activeSearch = trim((string) $search);
+  $hasSearchFilter = $activeSearch !== '';
+  $hasModuleFilter = !empty($moduleID);
+  $hasDateFilter = !empty($startDate) && !empty($endDate);
+  $activeFilterCount = ($hasSearchFilter ? 1 : 0) + ($hasModuleFilter ? 1 : 0) + ($hasDateFilter ? 1 : 0);
+
+  $activeModuleHash = $hasModuleFilter ? Hashids::encode((int) $moduleID) : '';
+  $activeModuleName = $hasModuleFilter
+    ? ($modules->firstWhere('id', (int) $moduleID)->name ?? 'Selected Module')
+    : '';
+  $activeStartYmd = $hasDateFilter ? \Carbon\Carbon::parse($startDate)->format('Y-m-d') : '';
+  $activeEndYmd = $hasDateFilter ? \Carbon\Carbon::parse($endDate)->format('Y-m-d') : '';
+  $activeDateLabel = $hasDateFilter
+    ? \Carbon\Carbon::parse($startDate)->format('M d, Y') . ' - ' . \Carbon\Carbon::parse($endDate)->format('M d, Y')
+    : '';
+@endphp
 <div>
   <div class="d-flex filter-small justify-content-between align-items-center modules-table-toolbar">
     <div class="modules-filter-left">
-      @include('livewire.includes.datatable-search')
+      <button type="button"
+        class="btn order-summary-filter-btn modules-filter-trigger-btn {{ $activeFilterCount > 0 ? 'has-active-filters' : '' }}"
+        id="openSubModulesFilterBtn"
+        data-bs-toggle="modal"
+        data-bs-target="#subModulesFilterModal">
+        <i class="ri-filter-3-line"></i>
+        <span>Filter</span>
+        @if ($activeFilterCount > 0)
+          <span class="order-summary-filter-count">{{ $activeFilterCount }}</span>
+        @endif
+      </button>
 
-      <div class="d-flex min-200" wire:ignore>
-        <select class="form-select select2" name="module_list" id="module_list">
-          <option value=""></option>
-          @foreach ($modules as $module)
-            <option value="{{ Hashids::encode($module['id']) }}">
-              {{ $module['name'] }}</option>
-          @endforeach
-        </select>
-      </div>
+      @if ($activeFilterCount > 0)
+        <div class="d-flex align-items-center flex-wrap gap-2 order-summary-active-chips">
+          @if ($hasSearchFilter)
+            <span class="order-summary-filter-chip">
+              <span>Search: <strong>{{ $activeSearch }}</strong></span>
+              <button type="button" class="order-summary-chip-clear" wire:click="clearSearch"
+                title="Remove search filter" aria-label="Remove search filter">
+                <i class="ri-close-line"></i>
+              </button>
+            </span>
+          @endif
 
-      <div class="d-flex">
-        <div class="input-group input-group-text font-14 bg-white" id="reportrange" wire:ignore>
-          <i class="mdi mdi-calendar-range font-14 d-flex me-2"></i>
-          <span class=""></span>
+          @if ($hasModuleFilter)
+            <span class="order-summary-filter-chip">
+              <span>Module: <strong>{{ $activeModuleName }}</strong></span>
+              <button type="button" class="order-summary-chip-clear" wire:click="clearModuleFilter"
+                title="Remove module filter" aria-label="Remove module filter">
+                <i class="ri-close-line"></i>
+              </button>
+            </span>
+          @endif
+
+          @if ($hasDateFilter)
+            <span class="order-summary-filter-chip">
+              <span>Date: <strong>{{ $activeDateLabel }}</strong></span>
+              <button type="button" class="order-summary-chip-clear" wire:click="clearDateFilter"
+                title="Remove date filter" aria-label="Remove date filter">
+                <i class="ri-close-line"></i>
+              </button>
+            </span>
+          @endif
+
+          <button type="button" class="btn btn-sm btn-link text-danger text-decoration-none px-1 py-0 order-summary-clear-all"
+            wire:click="refresh">
+            Clear All
+          </button>
         </div>
-      </div>
+      @endif
+
+      <span class="d-none" id="subModulesFilterSync"
+        data-search="{{ e($activeSearch) }}"
+        data-module="{{ $activeModuleHash }}"
+        data-start="{{ $activeStartYmd }}"
+        data-end="{{ $activeEndYmd }}"></span>
     </div>
 
     <div class="modules-filter-right">
@@ -35,10 +90,6 @@
           <i class="ri-add-line"></i> Add New
         </a>
       @endif
-
-      <button type="button" class="modern-btn-outline" id="refresh" title="Refresh" wire:ignore>
-        <i class="ri-refresh-line"></i>
-      </button>
 
       <div class="dropdown modules-more-dropdown" wire:ignore>
         <button type="button" class="modern-btn-outline dropdown-toggle arrow-none" id="modulesMoreActions"
@@ -168,8 +219,14 @@
         @else
           <tr wire:key="no-submodules-found">
             <td colspan="12" class="">
-              <div role="alert" class="alert alert-danger text-center text-danger">
+              <div role="alert" class="alert alert-danger text-center text-danger mb-0">
                 No SubModules Found
+                @if ($activeFilterCount > 0)
+                  <button type="button" class="btn btn-sm btn-link text-primary fw-semibold p-0 ms-2 align-baseline"
+                    wire:click="refresh">
+                    Reset Filters
+                  </button>
+                @endif
               </div>
             </td>
           </tr>
@@ -197,47 +254,290 @@
       @endif
     </div>
   </div>
+
+  <!-- Submodules Filter Modal -->
+  <div class="modal fade order-summary-filter-modal modules-filter-modal" id="subModulesFilterModal" tabindex="-1"
+    aria-labelledby="subModulesFilterModalLabel" aria-hidden="true" wire:ignore.self>
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow-lg">
+        <div class="modal-header">
+          <div class="d-flex align-items-center gap-2">
+            <span class="order-summary-modal-icon">
+              <i class="ri-filter-3-line"></i>
+            </span>
+            <div>
+              <h5 class="modal-title mb-0" id="subModulesFilterModalLabel">Filter Submodules</h5>
+
+            </div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body" wire:ignore>
+          <div class="mb-3">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <label for="modalSubModuleSearch" class="form-label fw-semibold small text-secondary mb-0">Search Submodules</label>
+              <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none order-summary-clear-date-btn d-none"
+                id="clearModalSubModuleSearchBtn">
+                Clear Search
+              </button>
+            </div>
+            <div class="input-group order-summary-modal-date-group modules-modal-search-group">
+              <span class="input-group-text bg-transparent border-end-0 text-muted">
+                <i class="ri-search-line"></i>
+              </span>
+              <input type="text" class="form-control border-start-0 bg-transparent order-summary-modal-input"
+                id="modalSubModuleSearch" placeholder="Search by submodule name, module, sequence, status..." autocomplete="off">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="modalSubModuleSelect" class="form-label fw-semibold small text-secondary">Select Module</label>
+            <select class="form-select order-summary-modal-input" id="modalSubModuleSelect">
+              <option value="">All Modules</option>
+              @foreach ($modules as $module)
+                <option value="{{ Hashids::encode($module['id']) }}">
+                  {{ $module['name'] }}
+                </option>
+              @endforeach
+            </select>
+          </div>
+
+          <div class="mb-1">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <label for="modalSubModuleDateRange" class="form-label fw-semibold small text-secondary mb-0">Select Date</label>
+              <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none order-summary-clear-date-btn d-none"
+                id="clearModalSubModuleDateBtn">
+                Clear Date
+              </button>
+            </div>
+            <div class="input-group order-summary-modal-date-group" id="modalSubModuleDateRange" role="button" tabindex="0">
+              <span class="input-group-text bg-transparent border-end-0 text-muted">
+                <i class="mdi mdi-calendar-range"></i>
+              </span>
+              <input type="text" class="form-control border-start-0 bg-transparent order-summary-modal-input"
+                id="modalSubModuleDateDisplay" placeholder="Select date range" readonly style="cursor: pointer;">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer justify-content-between align-items-center">
+          <button type="button" class="btn order-summary-modal-btn order-summary-modal-reset-btn" id="resetSubModulesFiltersBtn">
+            <i class="ri-refresh-line"></i>
+            <span>Reset</span>
+          </button>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn order-summary-modal-btn order-summary-modal-cancel-btn" data-bs-dismiss="modal">
+              Cancel
+            </button>
+            <button type="button" class="btn order-summary-modal-btn order-summary-modal-apply-btn" id="applySubModulesFiltersBtn">
+              <i class="ri-check-line"></i>
+              <span>Apply Filter</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 @push('component-scripts')
   <script>
+    window.addEventListener("submodules-table-refreshed", function() {
+      var searchInput = document.getElementById("modalSubModuleSearch");
+      var clearSearchBtn = document.getElementById("clearModalSubModuleSearchBtn");
+      var moduleSelect = document.getElementById("modalSubModuleSelect");
+      var dateDisplay = document.getElementById("modalSubModuleDateDisplay");
+      var clearDateBtn = document.getElementById("clearModalSubModuleDateBtn");
+
+      if (searchInput) searchInput.value = "";
+      if (clearSearchBtn) clearSearchBtn.classList.add("d-none");
+      if (moduleSelect) moduleSelect.value = "";
+      if (dateDisplay) dateDisplay.value = "";
+      if (clearDateBtn) clearDateBtn.classList.add("d-none");
+
+      if (typeof clearCheckbox === "function") {
+        clearCheckbox();
+      }
+      $("#maincheck").prop("checked", false);
+      $(".modules-list-page tbody .form-check-input").prop("checked", false);
+      $("#deleteBtn").hide();
+    });
+
     $(document).ready(function() {
-      var $moduleSelect = $('#module_list');
+      var modalEl = document.getElementById("subModulesFilterModal");
+      if (!modalEl) return;
 
-      if ($moduleSelect.length) {
-        if ($moduleSelect.hasClass('select2-hidden-accessible')) {
-          $moduleSelect.select2('destroy');
+      var searchInput = document.getElementById("modalSubModuleSearch");
+      var clearSearchBtn = document.getElementById("clearModalSubModuleSearchBtn");
+      var moduleSelect = document.getElementById("modalSubModuleSelect");
+      var dateDisplay = document.getElementById("modalSubModuleDateDisplay");
+      var clearDateBtn = document.getElementById("clearModalSubModuleDateBtn");
+      var applyBtn = document.getElementById("applySubModulesFiltersBtn");
+      var resetBtn = document.getElementById("resetSubModulesFiltersBtn");
+      var $dateWrap = $("#modalSubModuleDateRange");
+
+      var selectedStart = null;
+      var selectedEnd = null;
+
+      function syncSearchClearVisibility() {
+        if (!clearSearchBtn || !searchInput) return;
+        clearSearchBtn.classList.toggle("d-none", searchInput.value.trim() === "");
+      }
+
+      function updateDateUi(start, end) {
+        selectedStart = start ? start.clone() : null;
+        selectedEnd = end ? end.clone() : null;
+        if (selectedStart && selectedEnd) {
+          if (dateDisplay) {
+            dateDisplay.value = selectedStart.format("MMMM D, YYYY") + " - " + selectedEnd.format("MMMM D, YYYY");
+          }
+          if (clearDateBtn) clearDateBtn.classList.remove("d-none");
+        } else {
+          if (dateDisplay) dateDisplay.value = "";
+          if (clearDateBtn) clearDateBtn.classList.add("d-none");
         }
+      }
 
-        $moduleSelect.select2({
-          placeholder: 'Filter by Module',
-          allowClear: true,
-          width: '100%'
+      function hideModal() {
+        if (window.bootstrap && bootstrap.Modal) {
+          bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+        } else if (window.jQuery && typeof $(modalEl).modal === "function") {
+          $(modalEl).modal("hide");
+        }
+      }
+
+      function applyToLivewire(searchVal, moduleVal, startVal, endVal) {
+        var rootEl = modalEl.closest("[wire\\:id]");
+        if (rootEl && window.Livewire && typeof window.Livewire.find === "function") {
+          var component = window.Livewire.find(rootEl.getAttribute("wire:id"));
+          if (component) {
+            component.call("applySubModuleFilters", searchVal, moduleVal, startVal, endVal);
+            return;
+          }
+        }
+        if (window.Livewire && typeof window.Livewire.dispatch === "function") {
+          window.Livewire.dispatch("applySubModuleFilters", {
+            search: searchVal,
+            moduleId: moduleVal,
+            startDate: startVal,
+            endDate: endVal
+          });
+        }
+      }
+
+      if (window.jQuery && typeof $.fn.daterangepicker === "function" && $dateWrap.length) {
+        $dateWrap.daterangepicker({
+          autoUpdateInput: false,
+          parentEl: "#subModulesFilterModal",
+          opens: "center",
+          drops: "auto",
+          maxDate: moment(),
+          locale: {
+            format: "YYYY-MM-DD",
+            cancelLabel: "Clear"
+          },
+          ranges: {
+            "Today": [moment(), moment()],
+            "Yesterday": [moment().subtract(1, "days"), moment().subtract(1, "days")],
+            "Last 7 Days": [moment().subtract(6, "days"), moment()],
+            "Last 30 Days": [moment().subtract(29, "days"), moment()],
+            "This Month": [moment().startOf("month"), moment().endOf("month")],
+            "Last Month": [moment().subtract(1, "month").startOf("month"), moment().subtract(1, "month").endOf("month")],
+            "This Year": [moment().startOf("year"), moment()]
+          }
+        }, function(start, end) {
+          updateDateUi(start, end);
         });
 
-        $moduleSelect.off('change.moduleFilter').on('change.moduleFilter', function() {
-          var moduleId = $(this).val() || '';
-          var rootEl = this.closest('[wire\\:id]');
+        $dateWrap.on("apply.daterangepicker", function(ev, picker) {
+          updateDateUi(picker.startDate, picker.endDate);
+        });
 
-          if (rootEl && window.Livewire && typeof window.Livewire.find === 'function') {
-            var component = window.Livewire.find(rootEl.getAttribute('wire:id'));
-            if (component) {
-              component.call('moduleChanged', moduleId);
-              return;
-            }
+        $dateWrap.on("cancel.daterangepicker", function() {
+          updateDateUi(null, null);
+        });
+      }
+
+      modalEl.addEventListener("show.bs.modal", function() {
+        var syncEl = document.getElementById("subModulesFilterSync");
+        var curSearch = syncEl ? (syncEl.dataset.search || "") : "";
+        var curModule = syncEl ? (syncEl.dataset.module || "") : "";
+        var curStart = syncEl ? (syncEl.dataset.start || "") : "";
+        var curEnd = syncEl ? (syncEl.dataset.end || "") : "";
+
+        if (searchInput) searchInput.value = curSearch;
+        syncSearchClearVisibility();
+
+        if (moduleSelect) {
+          moduleSelect.value = curModule;
+        }
+
+        if (curStart && curEnd && typeof moment === "function") {
+          var s = moment(curStart, "YYYY-MM-DD");
+          var e = moment(curEnd, "YYYY-MM-DD");
+          updateDateUi(s, e);
+          var pickerInst = $dateWrap.data("daterangepicker");
+          if (pickerInst) {
+            pickerInst.setStartDate(s);
+            pickerInst.setEndDate(e);
           }
+        } else {
+          updateDateUi(null, null);
+        }
+      });
 
-          if (window.Livewire && typeof window.Livewire.dispatch === 'function') {
-            window.Livewire.dispatch('moduleChangedComponent', [moduleId]);
+      modalEl.addEventListener("shown.bs.modal", function() {
+        if (searchInput) searchInput.focus();
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener("input", syncSearchClearVisibility);
+        searchInput.addEventListener("keydown", function(e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            if (applyBtn) applyBtn.click();
           }
         });
       }
 
-      $(document).on('click', '#refresh', function() {
-        if ($moduleSelect.length) {
-          $moduleSelect.val('').trigger('change.select2');
-        }
-      });
+      if (clearSearchBtn) {
+        clearSearchBtn.addEventListener("click", function() {
+          if (searchInput) {
+            searchInput.value = "";
+            searchInput.focus();
+          }
+          syncSearchClearVisibility();
+        });
+      }
+
+      if (clearDateBtn) {
+        clearDateBtn.addEventListener("click", function() {
+          updateDateUi(null, null);
+        });
+      }
+
+      if (applyBtn) {
+        applyBtn.addEventListener("click", function() {
+          var searchVal = searchInput ? searchInput.value.trim() : "";
+          var moduleVal = moduleSelect ? moduleSelect.value : "";
+          var startVal = selectedStart ? selectedStart.format("YYYY-MM-DD") : null;
+          var endVal = selectedEnd ? selectedEnd.format("YYYY-MM-DD") : null;
+          applyToLivewire(searchVal, moduleVal, startVal, endVal);
+          hideModal();
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", function() {
+          if (searchInput) searchInput.value = "";
+          syncSearchClearVisibility();
+          if (moduleSelect) moduleSelect.value = "";
+          updateDateUi(null, null);
+          applyToLivewire("", "", null, null);
+          hideModal();
+        });
+      }
     });
 
     function exportSubmodulesCSV(filtered = false) {

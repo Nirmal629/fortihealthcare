@@ -27,6 +27,16 @@ class SubModule extends Model
     return $this->belongsTo(Module::class);
   }
 
+  public function createdBy(): BelongsTo
+  {
+    return $this->belongsTo(Admin::class, 'created_by');
+  }
+
+  public function updatedBy(): BelongsTo
+  {
+    return $this->belongsTo(Admin::class, 'updated_by');
+  }
+
   /**
    * Retrieves all submodule permissions of this submodule.
    *
@@ -145,12 +155,71 @@ class SubModule extends Model
     ]);
   }
 
-  public static function scopeSearch($query, $search)
+  public function scopeSearch($query, $search)
   {
-    return $query->where('name', 'like', '%' . $search . '%')
-      ->orWhere('route_name', 'like', '%' . $search . '%')
-      ->orWhereHas('module', function ($query) use ($search) {
-        $query->where('name', 'like', '%' . $search . '%');
-      });
+    $term = trim((string) $search);
+    if ($term === '') {
+      return $query;
+    }
+
+    $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term);
+    $like = '%' . $escaped . '%';
+    $tokens = preg_split('/\s+/', $term, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+    return $query->where(function ($q) use ($term, $like, $tokens) {
+      $q->where('sub_modules.name', 'like', $like)
+        ->orWhereHas('module', function ($moduleQuery) use ($like, $tokens) {
+          $moduleQuery->where('name', 'like', $like);
+          if (count($tokens) > 1) {
+            $moduleQuery->orWhere(function ($tokenGroup) use ($tokens) {
+              foreach ($tokens as $token) {
+                $tokenLike = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $token) . '%';
+                $tokenGroup->where('name', 'like', $tokenLike);
+              }
+            });
+          }
+        });
+
+      if (count($tokens) > 1) {
+        $q->orWhere(function ($nameTokensQuery) use ($tokens) {
+          foreach ($tokens as $token) {
+            $tokenLike = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $token) . '%';
+            $nameTokensQuery->where('sub_modules.name', 'like', $tokenLike);
+          }
+        });
+      }
+
+      if (ctype_digit($term)) {
+        $q->orWhere('sub_modules.sequence', (int) $term);
+      }
+
+      if (strcasecmp($term, 'active') === 0) {
+        $q->orWhere('sub_modules.status', 1);
+      } elseif (strcasecmp($term, 'inactive') === 0) {
+        $q->orWhere('sub_modules.status', 0);
+      }
+
+      $matchAdmin = function ($adminQuery) use ($like, $tokens) {
+        $adminQuery->where('first_name', 'like', $like)
+          ->orWhere('middle_name', 'like', $like)
+          ->orWhere('last_name', 'like', $like);
+
+        if (count($tokens) > 1) {
+          $adminQuery->orWhere(function ($tokenGroup) use ($tokens) {
+            foreach ($tokens as $token) {
+              $tokenLike = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $token) . '%';
+              $tokenGroup->where(function ($part) use ($tokenLike) {
+                $part->where('first_name', 'like', $tokenLike)
+                  ->orWhere('middle_name', 'like', $tokenLike)
+                  ->orWhere('last_name', 'like', $tokenLike);
+              });
+            }
+          });
+        }
+      };
+
+      $q->orWhereHas('createdBy', $matchAdmin)
+        ->orWhereHas('updatedBy', $matchAdmin);
+    });
   }
 }

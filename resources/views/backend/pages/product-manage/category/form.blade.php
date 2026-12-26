@@ -4,94 +4,129 @@
 @endsection
 @section('content')
   <x-breadcrumb :pageTitle="$pageTitle" :skipLevels="$productCategory->id ? [1] : []" />
-  <x-form-card :formTitle="$cardHeader" :backRoute="route('admin.product-categories')" :formId="'categoryForm'">
-    <div class="row">
-      <div class="col-md-4">
-        <div class="mb-3">
-          <label for="parent_id" class="form-label">Parent Category</label>
-          <select name="parent_id" id="parent_id" class="form-select select2">
-            <option value="">None </option>
-            {!! renderCategoryOptions($categories, $productCategory->parent_id) !!}
-          </select>
-          <div id="parent_id-error-container"></div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label for="title" class="form-label">Category Name </label>
-          <input type="text" name="categorytitle" id="categorytitle" class="form-control only-alphabet-numbers-symbols"
-            value="{{ $productCategory->title ?? '' }}">
-          <div id="categorytitle-error-container"></div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label for="slug" class="form-label">Slug</label>
-          <input type="text" name="slug" id="slug" class="form-control lowercase-slug"
-            value="{{ $productCategory->slug ?? '' }}">
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label for="sequence" class="form-label">Tax (%)</label>
-          <input type="text" name="tax_percentage" id="tax_percentage" class="form-control only-numbers"
-            value="{{ $productCategory->tax ?? 0 }}">
-          <div id="tax_percentage-error-container"></div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="mb-3 not-required">
-          <label class="form-label"> Category Icon </label>
-          <x-remix-icon-select name="categoryicon" id="categoryicon" selected="{{ $productCategory->icon }}" />
-          <div id="categoryicon-error-container"></div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label for="sequence" class="form-label">Sequence</label>
-          <input type="text" name="sequence" id="sequence" class="form-control only-integers"
-            value="{{ $productCategory->sequence ?? 1 }}">
-          <div id="sequence-error-container"></div>
-        </div>
-      </div>
-      <div class="col-md-6">
-        <div class="mb-3">
-          <label for="meta_title" class="form-label">Meta Title</label>
-          <input type="text" name="meta_title" id="meta_title" class="form-control"
-            value="{{ $productCategory->meta_title }}">
-        </div>
-      </div>
-      <div class="col-md-6">
-        <div class="mb-3">
-          <label for="meta_keywords" class="form-label">Meta Keywords</label>
-          <input type="text" name="meta_keywords" id="meta_keywords" class="form-control"
-            value="{{ $productCategory->meta_keywords }}">
-        </div>
-      </div>
-      <div class="col-md-12">
-        <div class="mb-3">
-          <label for="meta_desc" class="form-label">Meta Description</label>
-          <textarea name="meta_desc" id="meta_desc" class="form-control" rows="3">{{ $productCategory->meta_desc }}</textarea>
-        </div>
-      </div>
-      <div class="col-md-6">
-        <div class="mb-3 not-required">
-          <label class="form-label">Image</label>
-          <input class="form-control" type="file" name="category_image" id="category_image" accept="image/*">
-          <span class="text-muted">Preferred Size: 1360 x 500 px (Allowed Extensions: JPG, PNG, GIF & WebP)</span>
-          <div id="category_image-error-container" class="error"></div>
-        </div>
-      </div>
+  <div class="faq-form-page">
+    <x-form-card :formTitle="$cardHeader" :backRoute="route('admin.product-categories')" :formId="'categoryForm'">
+      <div class="faq-form-grid">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <label for="parent_id" class="form-label faq-field-label mb-0">Parent Category</label>
+              <span class="faq-optional-tag">Optional</span>
+            </div>
+            <select name="parent_id" id="parent_id" class="form-select select2 faq-field-control">
+              <option value="">None </option>
+              {!! renderCategoryOptions($categories, $productCategory->parent_id) !!}
+            </select>
+            <div id="parent_id-error-container"></div>
+          </div>
 
-      <div class="col-md-6" id="image_preview_container" {{ $productCategory->category_image ?? 'style = display:none' }}>
-        <div class="mb-3 not-required">
-          <img
-            src="{{ $productCategory->category_image ? asset('/public/uploads/categories/' . $productCategory->category_image) : '' }}"
-            class="img-thumbnail mt-3" id="image_preview">
+          <div class="col-md-4">
+            <div class="required">
+              <label for="categorytitle" class="form-label faq-field-label mb-1">Category Name </label>
+              <input type="text" name="categorytitle" id="categorytitle"
+                class="form-control faq-field-control only-alphabet-numbers-symbols"
+                placeholder="e.g. Dermatology"
+                value="{{ $productCategory->title ?? '' }}">
+              <div id="categorytitle-error-container"></div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="required">
+              <label for="slug" class="form-label faq-field-label mb-1">Slug</label>
+              <input type="text" name="slug" id="slug"
+                class="form-control faq-field-control lowercase-slug"
+                placeholder="e.g. dermatology"
+                value="{{ $productCategory->slug ?? '' }}">
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="required">
+              <label for="tax_percentage" class="form-label faq-field-label mb-1">Tax (%)</label>
+              <input type="text" name="tax_percentage" id="tax_percentage"
+                class="form-control faq-field-control only-numbers"
+                placeholder="e.g. 12"
+                value="{{ $productCategory->tax ?? 0 }}">
+              <div id="tax_percentage-error-container"></div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="not-required">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <label class="form-label faq-field-label mb-0">Category Icon</label>
+                <span class="faq-optional-tag">Optional</span>
+              </div>
+              <x-remix-icon-select name="categoryicon" id="categoryicon" selected="{{ $productCategory->icon }}" />
+              <div id="categoryicon-error-container"></div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="required">
+              <label for="sequence" class="form-label faq-field-label mb-1">Sequence</label>
+              <input type="text" name="sequence" id="sequence"
+                class="form-control faq-field-control only-integers"
+                placeholder="e.g. 1"
+                value="{{ $productCategory->sequence ?? 1 }}">
+              <div id="sequence-error-container"></div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <label for="meta_title" class="form-label faq-field-label mb-0">Meta Title</label>
+              <span class="faq-optional-tag">Optional</span>
+            </div>
+            <input type="text" name="meta_title" id="meta_title" class="form-control faq-field-control"
+              placeholder="Enter SEO meta title"
+              value="{{ $productCategory->meta_title }}">
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <label for="meta_keywords" class="form-label faq-field-label mb-0">Meta Keywords</label>
+              <span class="faq-optional-tag">Optional</span>
+            </div>
+            <input type="text" name="meta_keywords" id="meta_keywords" class="form-control faq-field-control"
+              placeholder="e.g. skincare, creams, dermatology"
+              value="{{ $productCategory->meta_keywords }}">
+          </div>
+
+          <div class="col-md-12">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <label for="meta_desc" class="form-label faq-field-label mb-0">Meta Description</label>
+              <span class="faq-optional-tag">Optional</span>
+            </div>
+            <textarea name="meta_desc" id="meta_desc" class="form-control faq-field-control faq-textarea" rows="3"
+              placeholder="Write a concise SEO meta description...">{{ $productCategory->meta_desc }}</textarea>
+          </div>
+
+          <div class="col-md-6">
+            <div class="not-required">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <label for="category_image" class="form-label faq-field-label mb-0">Image</label>
+                <span class="faq-optional-tag">Optional</span>
+              </div>
+              <input class="form-control faq-field-control" type="file" name="category_image" id="category_image" accept="image/*">
+              <span class="faq-field-hint d-block mt-1">Preferred Size: 1360 x 500 px (Allowed Extensions: JPG, PNG, GIF &amp; WebP)</span>
+              <div id="category_image-error-container" class="error"></div>
+            </div>
+          </div>
+
+          <div class="col-md-6" id="image_preview_container" style="{{ $productCategory->category_image ? '' : 'display:none;' }}">
+            <div class="not-required">
+              <label class="form-label faq-field-label mb-1 d-block">Image Preview</label>
+              <img
+                src="{{ $productCategory->category_image ? asset('/public/uploads/categories/' . $productCategory->category_image) : '' }}"
+                class="img-thumbnail faq-category-preview-img" id="image_preview">
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </x-form-card>
+    </x-form-card>
+  </div>
 @endsection
 @section('page-scripts')
   <script src="{{ asset('/public/backend/assetss/js/jquery.validate.min.js') }}"></script>

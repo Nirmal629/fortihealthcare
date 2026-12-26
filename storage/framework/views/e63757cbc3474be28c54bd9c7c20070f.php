@@ -4,6 +4,10 @@
       $resolvedBreadcrumbs = $headerBreadcrumbs ?? \App\View\Components\Breadcrumb::buildBreadcrumbs();
       $resolvedPageTitle = $headerPageTitle ?? ($pageTitle ?? (!empty($resolvedBreadcrumbs) ? end($resolvedBreadcrumbs)['label'] : 'Admin Portal'));
     ?>
+    <button type="button" class="mobile-sidebar-toggle-btn" id="mobile-sidebar-toggle-btn" title="Open Menu" aria-label="Toggle Sidebar Menu">
+      <i class="ri-menu-2-line"></i>
+    </button>
+
     <div class="topbar-header-left">
       <?php if(!empty($resolvedPageTitle)): ?>
         <h1 class="portal-brand-title"><?php echo e($resolvedPageTitle); ?></h1>

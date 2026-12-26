@@ -35,39 +35,77 @@ class AppServiceProvider extends ServiceProvider
     Blade::if('routeExists', function ($routeName) {
       return Route::has($routeName);
     });
+
+    // Prefix Livewire script & update URIs with the active request base path (works on XAMPP subdirectories & root domains)
+    $this->app->booted(function () {
+      Blade::directive('livewireScripts', function ($expression) {
+        $arg = trim((string) $expression);
+        return '{!! \\App\\Providers\\AppServiceProvider::renderLivewireScripts(' . ($arg !== '' ? $arg : '[]') . ') !!}';
+      });
+    });
+
     View::composer('*', function ($view) {
-      $menus = ProductCategory::with(['children', 'children.children'])
-        ->where('parent_id', 0)
-        ->take(7)
-        ->get(['id', 'title', 'slug', 'category_image']);
+      $viewName = $view->getName();
 
-      $pages = CmsPage::whereNull('deleted_at')
-        ->where('status', 1)
-        ->where('slug', '!=', 'faqs')
-        ->orderBy('title', 'asc')
-        ->get()
-        ->keyBy('slug');
-      $privacy_policy_page = CmsPage::where('slug', 'privacy-policy')->where('status', 1)->whereNull('deleted_at')->first();
-      $terms_and_conditions_page = CmsPage::where('slug', 'terms-of-use')->where('status', 1)->whereNull('deleted_at')->first();
+      // Skip storefront queries for backend & Livewire partial renders
+      if (
+        str_starts_with($viewName, 'backend.') ||
+        str_starts_with($viewName, 'livewire.') ||
+        str_starts_with($viewName, 'components.') ||
+        str_starts_with($viewName, 'vendor.') ||
+        str_starts_with($viewName, 'errors::')
+      ) {
+        return;
+      }
 
-      $siteSettings = SiteSetting::pluck('value', 'key')->toArray();
+      static $cachedRequestId = null;
+      static $cachedFrontendData = null;
 
-      // $mega_menu_banner = CustomBanner::where('position', 'mega_menu_banner')->get()->toArray();
+      $currentRequestId = $this->app->bound('request') ? spl_object_id(request()) : 0;
+      if ($cachedRequestId !== $currentRequestId || $cachedFrontendData === null) {
+        $cachedRequestId = $currentRequestId;
 
-      //pd($mega_menu_banner);
+        $menus = ProductCategory::with(['children', 'children.children'])
+          ->where('parent_id', 0)
+          ->take(7)
+          ->get(['id', 'title', 'slug', 'category_image']);
 
-      $states = State::getIndianStates();
-      $view->with([
-        'navMenus' => $menus,
-        'siteSettings' => $siteSettings,
-        'states' => $states,
-        'pages' => $pages,
-        // 'mega_menu_banner' => $mega_menu_banner,
-        'privacy_policy_page' => $privacy_policy_page,
-        'terms_and_conditions_page' => $terms_and_conditions_page,
-      ]);
+        $pages = CmsPage::whereNull('deleted_at')
+          ->where('status', 1)
+          ->where('slug', '!=', 'faqs')
+          ->orderBy('title', 'asc')
+          ->get()
+          ->keyBy('slug');
+
+        $cachedFrontendData = [
+          'navMenus' => $menus,
+          'siteSettings' => SiteSetting::pluck('value', 'key')->toArray(),
+          'states' => State::getIndianStates(),
+          'pages' => $pages,
+          'privacy_policy_page' => $pages->get('privacy-policy'),
+          'terms_and_conditions_page' => $pages->get('terms-of-use'),
+        ];
+      }
+
+      $view->with($cachedFrontendData);
     });
 
     Paginator::useBootstrap();
+  }
+
+  public static function renderLivewireScripts(array $options = []): string
+  {
+    $html = \Livewire\Mechanisms\FrontendAssets\FrontendAssets::scripts($options);
+    $baseUrl = app()->bound('request') ? rtrim(request()->getBaseUrl(), '/') : '';
+
+    if ($baseUrl !== '') {
+      $html = str_replace(
+        ['src="/livewire/', 'data-update-uri="/livewire/'],
+        ['src="' . $baseUrl . '/livewire/', 'data-update-uri="' . $baseUrl . '/livewire/'],
+        $html
+      );
+    }
+
+    return $html;
   }
 }

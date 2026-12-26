@@ -63,10 +63,17 @@
             </button>
           <?php endif; ?>
 
-          
-          <button type="button" class="modern-btn-outline" id="refresh" title="Refresh">
-            <i class="ri-refresh-line"></i>
-          </button>
+          <?php if(isset($headerActions)): ?>
+            <?php echo e($headerActions); ?>
+
+          <?php endif; ?>
+
+          <?php if($refreshBtnShow): ?>
+            
+            <button type="button" class="modern-btn-outline" id="refresh" title="Refresh">
+              <i class="ri-refresh-line"></i>
+            </button>
+          <?php endif; ?>
         </div>
       </div>
       <?php endif; ?>
@@ -83,7 +90,7 @@
 <?php $__env->startPush('component-scripts'); ?>
   <script src="<?php echo e(asset('/public/backend/assetss/js/moment.min.js')); ?>"></script>
   <script src="<?php echo e(asset('/public/backend/assetss/js/daterangepicker.js')); ?>"></script>
-  <script src="<?php echo e(asset('/public/common/js/ajax.js?v=3' . time())); ?>"></script>
+  <script src="<?php echo e(asset('/public/common/js/ajax.js')); ?>?v=<?php echo e(@filemtime(public_path('common/js/ajax.js')) ?: 1); ?>"></script>
   <script>
     <?php if($exportBtnShow): ?>
       var exportUrl = "<?php echo e($exportUrl ? route($exportUrl) : null); ?>";
@@ -134,10 +141,12 @@
           e && t ? ($("#reportrange span").html(e.format("MMMM D, YYYY") + " - " + t.format("MMMM D, YYYY")), e = e
             .format("YYYY-MM-DD 00:00:00"), t = t.format("YYYY-MM-DD 23:59:59")) : $("#reportrange span").html(
             "Select a Date");
-          Livewire.dispatch("updateDateRangeComponent", {
-            start: e,
-            end: t
-          });
+          if (window.Livewire && typeof window.Livewire.dispatch === 'function') {
+            Livewire.dispatch("updateDateRangeComponent", {
+              start: e,
+              end: t
+            });
+          }
         }
       }
 

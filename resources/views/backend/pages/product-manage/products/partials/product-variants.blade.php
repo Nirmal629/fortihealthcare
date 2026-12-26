@@ -1,72 +1,65 @@
 <form id="variationForm">
-  <div class="row">
+  <div class="row g-3">
     <div class="col-md-6">
-      <div class="mb-3 required">
-        <label for="variant_name" class="form-label">Product Name</label>
-        <input type="text" name="base_product_name" id="base_product_name" class="form-control"
+      <div class="required">
+        <label for="base_product_name" class="form-label faq-field-label mb-1">Product Name</label>
+        <input type="text" name="base_product_name" id="base_product_name" class="form-control faq-field-control"
           value="{{ $product->name ?? '' }}">
         <div id="variant_name-error-container"></div>
       </div>
     </div>
     <div class="col-md-6">
-      <div class="mb-3 required">
-        <label for="variant_name" class="form-label">Base SKU</label>
-        <input type="text" name="base_product_sku" id="base_product_sku" class="form-control uppercase-slug"
+      <div class="required">
+        <label for="base_product_sku" class="form-label faq-field-label mb-1">Base SKU</label>
+        <input type="text" name="base_product_sku" id="base_product_sku"
+          class="form-control faq-field-control uppercase-slug"
           value="{{ $product->sku ?? '' }}">
         <div id="variant_name-error-container"></div>
       </div>
     </div>
 
-    <div class="idvblock">
-      <div class="row">
-        <div class="col-md-12">
-          <div class="card">
-            <div class="d-flex card-header justify-content-between align-items-center">
-              <h4 class="header-title mb-0">Product Filter Attributes</h4>
-            </div>
-            <div class="card-body">
-              <div class="col-md-6">
-                <select class="form-select multiple-attribute-select" name="attribute_ids[]" multiple>
-                  <option value="">Select Attributes</option>
-                  @foreach ($attributes as $attribute)
-                    <option value=" {{ Hashids::encode($attribute->id) }}" data-attribute-name="{{ $attribute->name }}">
-                      {{ $attribute->name }}
-                    </option>
-                  @endforeach
-                </select>
-              </div>
-            </div>
+    <div class="col-12 idvblock">
+      <div class="card product-inner-card">
+        <div class="d-flex card-header justify-content-between align-items-center">
+          <h4 class="header-title mb-0">Product Filter Attributes</h4>
+        </div>
+        <div class="card-body">
+          <div class="col-md-6">
+            <select class="form-select multiple-attribute-select faq-field-control" name="attribute_ids[]" multiple>
+              <option value="">Select Attributes</option>
+              @foreach ($attributes as $attribute)
+                <option value=" {{ Hashids::encode($attribute->id) }}" data-attribute-name="{{ $attribute->name }}">
+                  {{ $attribute->name }}
+                </option>
+              @endforeach
+            </select>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="idvblock">
-      <div class="row">
-        <div class="col-md-12">
-          <div class="card" id="attributeContainer">
-            <div class="d-flex card-header justify-content-between align-items-center">
-              <h4 class="header-title mb-0">Product Attributes </h4>
-              <button type="button" class="btn btn-sm btn-primary" id="addAttributeBtn">
-                <i class="fas fa-plus"></i> Add Attribute
-              </button>
-            </div>
-            <div class="card-body" id="otherAttributesContainer">
-              {{-- <!-- Dynamic attributes will be added here --> --}}
-            </div>
-            <div class="text-end card-body border-top d-flex justify-content-end">
-              <button type="button" class="btn btn-success d-flex gap-2 font-15" id="generateVariationsBtn">
-                Generate Variations
-              </button>
-            </div>
-          </div>
-          <div class="card">
-            <div class="d-flex card-header justify-content-between align-items-center">
-              <h4 class="header-title mb-0">Product Variations </h4>
-            </div>
-            <div class="card-body pt-2" id="variationsOutputContainer">
-            </div>
-          </div>
+    <div class="col-12 idvblock">
+      <div class="card product-inner-card" id="attributeContainer">
+        <div class="d-flex card-header justify-content-between align-items-center">
+          <h4 class="header-title mb-0">Product Attributes </h4>
+          <button type="button" class="modern-btn-primary" id="addAttributeBtn">
+            <i class="ri-add-line"></i> Add Attribute
+          </button>
+        </div>
+        <div class="card-body" id="otherAttributesContainer">
+          {{-- <!-- Dynamic attributes will be added here --> --}}
+        </div>
+        <div class="text-end card-body border-top d-flex justify-content-end">
+          <button type="button" class="modern-btn-primary" id="generateVariationsBtn">
+            <i class="ri-magic-line"></i> Generate Variations
+          </button>
+        </div>
+      </div>
+      <div class="card product-inner-card mb-0">
+        <div class="d-flex card-header justify-content-between align-items-center">
+          <h4 class="header-title mb-0">Product Variations </h4>
+        </div>
+        <div class="card-body pt-2" id="variationsOutputContainer">
         </div>
       </div>
 
@@ -75,7 +68,7 @@
         <div class="attribute-row mb-3">
           <div class="row g-3 align-items-center">
             <div class="col-md-5">
-              <select class="form-select select2 attribute-select">
+              <select class="form-select select2 attribute-select faq-field-control">
                 <option value="">Select Attribute</option>
                 @foreach ($attributes as $attribute)
                   <option value="{{ Hashids::encode($attribute->id) }}" data-attribute-name="{{ $attribute->name }}">
@@ -85,7 +78,7 @@
               </select>
             </div>
             <div class="col-md-6">
-              <select class="form-select select2 attribute-values-select" multiple="multiple">
+              <select class="form-select select2 attribute-values-select faq-field-control" multiple="multiple">
               </select>
             </div>
             <div class="col-md-1 text-end">

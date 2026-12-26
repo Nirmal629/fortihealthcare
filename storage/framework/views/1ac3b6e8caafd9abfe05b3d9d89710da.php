@@ -22,7 +22,7 @@
     <?php echo $__env->make('backend.includes.footer', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
   </div>
   <?php echo $__env->make('backend.includes.foot', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
-  <?php echo \Livewire\Mechanisms\FrontendAssets\FrontendAssets::scripts(); ?>
+  <?php echo \App\Providers\AppServiceProvider::renderLivewireScripts([]); ?>
 
 </body>
 

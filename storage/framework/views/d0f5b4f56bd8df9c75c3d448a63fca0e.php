@@ -19,7 +19,8 @@
 <?php $component = $__componentOriginal269900abaed345884ce342681cdc99f6; ?>
 <?php unset($__componentOriginal269900abaed345884ce342681cdc99f6); ?>
 <?php endif; ?>
-  <?php if (isset($component)) { $__componentOriginal010d7f86e3f33f397845e24b9949ed37 = $component; } ?>
+  <div class="faq-form-page">
+    <?php if (isset($component)) { $__componentOriginal010d7f86e3f33f397845e24b9949ed37 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal010d7f86e3f33f397845e24b9949ed37 = $attributes; } ?>
 <?php $component = App\View\Components\FormCard::resolve(['formTitle' => $cardHeader,'backRoute' => route('admin.customers'),'formId' => 'customerForm'] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('form-card'); ?>
@@ -29,34 +30,43 @@
 <?php $attributes = $attributes->except(\App\View\Components\FormCard::ignoredParameterNames()); ?>
 <?php endif; ?>
 <?php $component->withAttributes([]); ?>
-    <div class="row">
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label class="form-label">First Name</label>
-          <input class="form-control only-alphabet-symbols" type="text" name="firstname" id="firstname"
-            value="<?php echo e($customer->first_name); ?>">
-          <div id="firstname-error-container"></div>
-        </div>
-      </div>
+      <div class="faq-form-grid">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="required">
+              <label for="firstname" class="form-label faq-field-label mb-1">First Name</label>
+              <input class="form-control faq-field-control only-alphabet-symbols" type="text" name="firstname" id="firstname"
+                placeholder="e.g. John"
+                value="<?php echo e($customer->first_name); ?>">
+              <div id="firstname-error-container"></div>
+            </div>
+          </div>
 
-      <div class="col-md-4">
-        <div class="mb-3 not-required">
-          <label class="form-label">Last Name</label>
-          <input class="form-control only-alphabet-symbols" type="text" name="lastname" id="lastname"
-            value="<?php echo e($customer->last_name); ?>">
-          <div id="lastname-error-container"></div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label class="form-label">Email</label>
-          <input class="form-control" type="email" name="customeremail" id="customeremail"
-            value="<?php echo e($customer->email); ?>" readonly>
-          <div id="customeremail-error-container"></div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <?php if (isset($component)) { $__componentOriginal3d68ecf3e28393b1ba3bad4e4abaef06 = $component; } ?>
+          <div class="col-md-4">
+            <div class="not-required">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <label for="lastname" class="form-label faq-field-label mb-0">Last Name</label>
+                <span class="faq-optional-tag">Optional</span>
+              </div>
+              <input class="form-control faq-field-control only-alphabet-symbols" type="text" name="lastname" id="lastname"
+                placeholder="e.g. Doe"
+                value="<?php echo e($customer->last_name); ?>">
+              <div id="lastname-error-container"></div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="required">
+              <label for="customeremail" class="form-label faq-field-label mb-1">Email</label>
+              <input class="form-control faq-field-control" type="email" name="customeremail" id="customeremail"
+                placeholder="e.g. john@example.com"
+                value="<?php echo e($customer->email); ?>" <?php echo e($customer->id ? 'readonly' : ''); ?>>
+              <div id="customeremail-error-container"></div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <?php if (isset($component)) { $__componentOriginal3d68ecf3e28393b1ba3bad4e4abaef06 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal3d68ecf3e28393b1ba3bad4e4abaef06 = $attributes; } ?>
 <?php $component = App\View\Components\PhoneNumber::resolve(['required' => false,'previousValue' => $customer->phone,'name' => 'customerphone','id' => 'customerphone'] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('phone-number'); ?>
@@ -76,19 +86,20 @@
 <?php $component = $__componentOriginal3d68ecf3e28393b1ba3bad4e4abaef06; ?>
 <?php unset($__componentOriginal3d68ecf3e28393b1ba3bad4e4abaef06); ?>
 <?php endif; ?>
-      </div>
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label class="form-label">Status</label>
-          <select name="status" id="div_status" class="form-select">
-            <option value="1" <?php echo e($customer->status === 1 ? 'selected' : ''); ?>>Active</option>
-            <option value="2" <?php echo e($customer->status === 2 ? 'selected' : ''); ?>>Revoked</option>
-          </select>
+          </div>
+
+          <div class="col-md-6">
+            <div class="required">
+              <label for="div_status" class="form-label faq-field-label mb-1">Status</label>
+              <select name="status" id="div_status" class="form-select faq-field-control">
+                <option value="1" <?php echo e(($customer->status ?? 1) === 1 ? 'selected' : ''); ?>>Active</option>
+                <option value="2" <?php echo e($customer->status === 2 ? 'selected' : ''); ?>>Revoked</option>
+              </select>
+            </div>
+          </div>
         </div>
       </div>
-
-    </div>
-   <?php echo $__env->renderComponent(); ?>
+     <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal010d7f86e3f33f397845e24b9949ed37)): ?>
 <?php $attributes = $__attributesOriginal010d7f86e3f33f397845e24b9949ed37; ?>
@@ -98,6 +109,7 @@
 <?php $component = $__componentOriginal010d7f86e3f33f397845e24b9949ed37; ?>
 <?php unset($__componentOriginal010d7f86e3f33f397845e24b9949ed37); ?>
 <?php endif; ?>
+  </div>
 <?php $__env->stopSection(); ?>
 <?php $__env->startSection('page-scripts'); ?>
   <script src="<?php echo e(asset('/public/backend/assetss/js/jquery.validate.min.js')); ?>"></script>
@@ -203,13 +215,25 @@
                 swalNotify("Success!", response.message, "success");
                 if (!formID) {
                   form.reset();
+                  setTimeout(function() {
+                    window.location.href = "<?php echo e(route('admin.customers')); ?>";
+                  }, 700);
                 }
               } else {
                 swalNotify("Oops!", response.message, "error");
               }
             },
             error: function(error) {
-              swalNotify("Error!", error.responseJSON.message, "error");
+              const errors = error?.responseJSON?.errors;
+              if (errors && typeof errors === "object") {
+                const firstMsg = Object.values(errors).flat()[0];
+                if (firstMsg) {
+                  swalNotify("Error!", firstMsg, "error");
+                  return;
+                }
+              }
+              const msg = error?.responseJSON?.message || "Something went wrong.";
+              swalNotify("Error!", msg, "error");
             }
           })
         }

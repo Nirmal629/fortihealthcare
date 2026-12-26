@@ -3,20 +3,22 @@
 namespace App\Http\Requests\Backend\OrderManage;
 
 use App\Http\Requests\BaseRequest;
+use Vinkla\Hashids\Facades\Hashids;
 
 class CustomerRequest extends BaseRequest
 {
   public function rules(): array
   {
-    $id = $this->route('id') ?? null;
+    $rawId = $this->route('id') ?? null;
+    $id = $rawId ? (is_numeric($rawId) ? (int) $rawId : (Hashids::decode((string) $rawId)[0] ?? null)) : null;
     $uniqueRule = ",$id,id,deleted_at,NULL";
 
     return [
-      'firstname' => 'required|max:100',
-      'middlename' => 'nullable|max:100',
-      'lastname' => 'nullable|max:100',
-      'customeremail' => 'required|max:100|email:rfc,dns|unique:users,email' . $uniqueRule,
-      'customerphone' => 'nullable|max:20|unique:users,phone' . $uniqueRule,
+      'firstname' => 'required|string|max:100',
+      'middlename' => 'nullable|string|max:100',
+      'lastname' => 'nullable|string|max:100',
+      'customeremail' => 'required|string|max:100|email:rfc|unique:users,email' . $uniqueRule,
+      'customerphone' => 'nullable|string|max:20|unique:users,phone' . $uniqueRule,
       'status' => 'required|in:1,2',
     ];
   }

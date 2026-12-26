@@ -129,37 +129,50 @@ class DashboardController extends Controller
     return $this->dashboardService->getRevenue($request);
   }
 
-  private function fetchInventoryOverview()
+  private function parseInventoryDateRange(Request $request): array
   {
-    /* $completed = OrderHistory::with('order')->where('status', 5)->whereMonth('updated_at', now()->month)
-      ->whereYear('updated_at', now()->year)->count();
-    $inTransit = OrderHistory::with('order')->where('status', 1)->whereMonth('updated_at', now()->month)
-      ->whereYear('updated_at', now()->year)->count();
+    $startInput = $request->query('start_date', $request->input('start_date'));
+    $endInput = $request->query('end_date', $request->input('end_date'));
+
+    try {
+      $start = $startInput
+        ? Carbon::parse($startInput)->startOfDay()
+        : Carbon::now()->startOfMonth()->startOfDay();
+      $end = $endInput
+        ? Carbon::parse($endInput)->endOfDay()
+        : Carbon::now()->endOfMonth()->endOfDay();
+    } catch (\Throwable $e) {
+      $start = Carbon::now()->startOfMonth()->startOfDay();
+      $end = Carbon::now()->endOfMonth()->endOfDay();
+    }
+
+    if ($start->gt($end)) {
+      [$start, $end] = [$end->copy()->startOfDay(), $start->copy()->endOfDay()];
+    }
+
+    return [$start, $end];
+  }
+
+  private function fetchInventoryOverview(?Carbon $start = null, ?Carbon $end = null): array
+  {
+    $start = $start ?? Carbon::now()->startOfMonth()->startOfDay();
+    $end = $end ?? Carbon::now()->endOfMonth()->endOfDay();
+
+    $completed = Order::where('order_status', 5)
+      ->whereBetween('updated_at', [$start, $end])
+      ->count();
+    $inTransit = Order::whereIn('order_status', [1, 4])
+      ->whereBetween('updated_at', [$start, $end])
+      ->count();
     $inCart = Cart::where('status', 0)
       ->where('is_saved_for_later', 0)
       ->where('quantity', '>', 0)
-      ->whereMonth('created_at', now()->month)
-      ->whereYear('created_at', now()->year)
       ->whereNull('deleted_at')
+      ->whereBetween('created_at', [$start, $end])
       ->count();
-    $cancelled = OrderHistory::with('order')->where('status', 3)->whereMonth('updated_at', now()->month)
-      ->whereYear('updated_at', now()->year)->count(); */
-
-    $completed = Order::where('order_status', 5)->whereMonth('updated_at', now()->month)
-      ->whereYear('updated_at', now()->year)->count();
-    $inTransit = Order::where('order_status', 1)->whereMonth('updated_at', now()->month)
-      ->whereYear('updated_at', now()->year)->count();
-    $inCart = Cart::where('status', 0)
-      ->where('is_saved_for_later', 0)
-      ->where('quantity', '>', 0)
-      ->whereMonth('created_at', now()->month)
-      ->whereYear('created_at', now()->year)
-      ->whereNull('deleted_at')
+    $cancelled = Order::where('order_status', 3)
+      ->whereBetween('updated_at', [$start, $end])
       ->count();
-    // pd($inCart);
-    $cancelled = Order::where('order_status', 3)->whereMonth('updated_at', now()->month)
-      ->whereYear('updated_at', now()->year)->count();
-
 
     return [
       'Completed'  => $completed,
@@ -169,12 +182,16 @@ class DashboardController extends Controller
     ];
   }
 
-
-  public function getInventoryOverviewData()
+  public function getInventoryOverviewData(Request $request): JsonResponse
   {
-    $counts = $this->fetchInventoryOverview();
+    [$start, $end] = $this->parseInventoryDateRange($request);
+    $counts = $this->fetchInventoryOverview($start, $end);
     $total = array_sum($counts);
-    $newProducts = ProductVariant::whereDate('created_at', today())->count();
+    $newProducts = ProductVariant::whereBetween('created_at', [$start, $end])->count();
+
+    $periodLabel = $start->isSameMonth($end) && $start->isSameDay($start->copy()->startOfMonth()) && $end->isSameDay($end->copy()->endOfMonth())
+      ? $start->format('F Y')
+      : $start->format('M d, Y') . ' - ' . $end->format('M d, Y');
 
     return response()->json([
       'series' => array_values($counts),
@@ -182,27 +199,32 @@ class DashboardController extends Controller
       'new' => $newProducts,
       'labels' => array_keys($counts),
       'counts' => $counts,
+      'period_label' => $periodLabel,
+      'start_date' => $start->format('Y-m-d'),
+      'end_date' => $end->format('Y-m-d'),
     ]);
   }
 
-  public function exportInventoryCsv(): StreamedResponse
+  public function exportInventoryCsv(Request $request): StreamedResponse
   {
-    $counts = $this->fetchInventoryOverview();
+    [$start, $end] = $this->parseInventoryDateRange($request);
+    $counts = $this->fetchInventoryOverview($start, $end);
+    $total = array_sum($counts);
 
-    $datetime = str_replace([':', ' '], ['-', '_'], date('Y-m-d H:i:s'));
-    $filename = "orders_overview_{$datetime}.csv";
+    $filename = 'orders_overview_' . $start->format('Y-m-d') . '_to_' . $end->format('Y-m-d') . '.csv';
 
     $headers = [
       'Content-Type' => 'text/csv',
       'Content-Disposition' => 'attachment; filename="' . $filename . '"',
     ];
 
-    $callback = function () use ($counts) {
+    $callback = function () use ($counts, $total) {
       $file = fopen('php://output', 'w');
-      fputcsv($file, ['Status', 'Count']);
+      fputcsv($file, ['Status', 'Items Count', 'Share (%)']);
 
       foreach ($counts as $status => $count) {
-        fputcsv($file, [$status, $count]);
+        $share = $total > 0 ? round(($count / $total) * 100, 1) . '%' : '0%';
+        fputcsv($file, [$status, $count, $share]);
       }
 
       fclose($file);
@@ -336,65 +358,38 @@ class DashboardController extends Controller
       'message' => empty($labels) ? 'No stock data available for the selected date range.' : null
     ]);
   }
-  public function getUserDemographyChart(): JsonResponse
+  public function getUserDemographyChart(Request $request): JsonResponse
   {
-    $subquery = DB::table('orders')
-      ->select(
-        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(shipping_address, '$.state')) as shipping_state"),
-        'user_id'
-      )
-      ->whereNotNull('user_id')
-      ->groupBy('shipping_state', 'user_id');
+    $data = $this->dashboardService->getUserDemographyData(
+      $request->query('startDate'),
+      $request->query('endDate')
+    );
 
-    // Outer query: count how many unique users per state
-    $stateData = DB::table(DB::raw("({$subquery->toSql()}) as sub"))
-      ->mergeBindings($subquery)
-      ->select('shipping_state', DB::raw('COUNT(*) as count'))
-      ->groupBy('shipping_state')
-      ->orderByDesc('count')
-      ->get()
-      ->map(function ($item) {
-        return [
-          'label' => $item->shipping_state ?? 'Unknown State',
-          'count' => $item->count
-        ];
-      });
-
-    return response()->json([
-      'labels' => $stateData->pluck('label'),
-      'series' => $stateData->pluck('count'),
-    ]);
+    return response()->json($data);
   }
 
-  public function exportUserDemography()
+  public function exportUserDemography(Request $request)
   {
-    $startOfMonth = Carbon::now()->startOfMonth();
-    $endOfMonth = Carbon::now()->endOfMonth();
-    $addresses = DB::table('addresses')
-      ->leftJoin('states', 'addresses.state_id', '=', 'states.id')
-      ->select(
-        'addresses.country_id',
-        'states.name as state_name',
-        'addresses.city',
-        'addresses.pin',
-        DB::raw('COUNT(addresses.id) as user_count')
-      )
-      ->whereNotNull('addresses.user_id')
-      ->whereBetween('addresses.created_at', [$startOfMonth, $endOfMonth])
-      ->groupBy('addresses.state_id', 'states.name')
-      ->get();
+    $data = $this->dashboardService->getUserDemographyData(
+      $request->query('startDate'),
+      $request->query('endDate')
+    );
 
     $csvData = [];
-    $csvData[] = ['State Name', 'User Count'];
+    $csvData[] = ['State / Region', 'Country', 'Unique Users', 'Share (%)', 'Orders', 'Revenue'];
 
-    foreach ($addresses as $row) {
+    foreach ($data['regions'] as $row) {
       $csvData[] = [
-        $row->state_name ?? 'Unknown State',
-        $row->user_count
+        $row['state'],
+        $row['country'],
+        $row['user_count'],
+        $row['share'] . '%',
+        $row['order_count'],
+        number_format((float) $row['revenue'], 2, '.', ''),
       ];
     }
 
-    $filename = 'user_demography_' . date('Y-m-d H:i:s') . '.csv';
+    $filename = 'user_demography_' . date('Y-m-d_H-i-s') . '.csv';
 
     $handle = fopen('php://temp', 'r+');
     foreach ($csvData as $line) {

@@ -1,222 +1,166 @@
 @extends('backend.layouts.app')
 @section('page-styles')
-  <link href="{{ asset('/public/backend/assetss/select2/select2.min.css') }}" rel="stylesheet" />
 @endsection
 @section('content')
- {{--  <x-breadcrumb :pageTitle="$pageTitle" :skipLevels="$faq->id ? [1] : []" />
-  <x-form-card :formTitle="$cardHeader" :backRoute="route('admin.faqs')" :formId="'faqForm'">
-    <div class="row">
-      <div class="col-md-6">
-          <div class="mb-3 required">
-              <label for="faq_category_id" class="form-label">Category</label>
-              <select name="faq_category_id" id="faq_category_id" class="form-select select2">
-                  <option value="">Select a Category</option>
-                  @forelse($faqCategories as $faqCategory)
-                      <option value="{{ Hashids::encode($faqCategory->id ?? '') }}" {{ ($faq->faq_category_id ?? '') == $faqCategory->id ? 'selected' : '' }}>{{ $faqCategory->name }}</option>
-                  @empty
-                      <option value="">No category found!</option>
-                  @endforelse
-              </select>
-          </div>
-      </div>
-      <div class="col-md-6">
-          <div class="mb-3 required">
-              <label for="title" class="form-label">Question</label>
-              <input type="text" name="question" id="question" class="form-control"
-                    value="{{ $faq->question ?? '' }}" required>
-          </div>
-      </div>
-      <div class="col-md-12">
-          <div class="mb-3 required">
-              <label for="answer" class="form-label">Answer</label>
-              <textarea name="answer" id="answer" class="form-control" rows="4" required>{{ $faq->answer ?? '' }}</textarea>
-          </div>
-      </div>
-    </div>
-  </x-form-card>
-
-  <livewire:faq-manage.faq-table /> --}}
-
-<x-breadcrumb :pageTitle="$pageTitle" :skipLevels="$faq->id ? [1] : []" />
-<div class="row ">
-   <div class="col-xl-12 col-lg-12">
-      <div class="card card-h-100">
-         <div class="d-flex card-header justify-content-between align-items-center">
-            <h4 class="header-title mb-0">{{ $cardHeader}} </h4>
-            <div class="d-flex align-items-center">
-              @if (empty($faq->id))
-               <a href="{{ route('admin.faqs') }}" id="addFaqBtn"
-                  class="btn d-flex align-items-center btn-success btn-sm gap-1 me-2">Add
-               New Faq <i class="mdi mdi-plus ms-1 font-16"></i></a>
-               @else
-               <a href="{{ route('admin.faqs') }}" id="addFaqBtn"
-                  class="btn d-flex align-items-center btn-success btn-sm gap-1 me-2" style="display: none !important;">Add
-               New Faqs <i class="mdi mdi-plus ms-1 font-16"></i></a>
-
-               @endif
-
-               {{-- <div class="dropdown ms-1">
-                  <a href="#" class="dropdown-toggle arrow-none card-drop" data-bs-toggle="dropdown"
-                     aria-expanded="false">
-                  <i class="mdi mdi-dots-vertical"></i>
-                  </a>
-                  <div class="dropdown-menu dropdown-menu-end"></div>
-               </div> --}}
+  <x-breadcrumb :pageTitle="$pageTitle" :skipLevels="$faq->id ? [1] : []" />
+  <div class="faq-form-page">
+    <x-form-card :formTitle="$cardHeader" :backRoute="route('admin.faqs')" :formId="'faqForm'">
+      <div class="faq-form-grid">
+        <div class="row g-3">
+          <div class="col-12">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <label for="question" class="form-label faq-field-label mb-0">
+                Question <span class="text-danger">*</span>
+              </label>
+              <span class="faq-char-counter" id="questionCharCount">{{ strlen($faq->question ?? '') }} / 255</span>
             </div>
-         </div>
-         <div class="card-body">
-                <!-- FAQ Category Form (Initially Hidden) -->
-              <div id="faqFormContainer">
-                    <x-form-card :formTitle="$cardHeader" :backRoute="route('admin.faqs')" :formId="'faqForm'">
-                      <div class="row">
-                        <div class="col-md-3">
-                            <div class="mb-3 required">
-                                <label for="faq_category_id" class="form-label">Category</label>
-                                <select name="faq_category_id" id="faq_category_id" class="form-select select2">
-                                    <option value="">Select a Category</option>
-                                    @forelse($faqCategories as $faqCategory)
-                                        <option value="{{ Hashids::encode($faqCategory->id ?? '') }}" {{ ($faq->faq_category_id ?? '') == $faqCategory->id ? 'selected' : '' }}>{{ $faqCategory->name }}</option>
-                                    @empty
-                                        <option value="">No category found!</option>
-                                    @endforelse
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-md-9">
-                            <div class="mb-3 required">
-                                <label for="title" class="form-label">Question</label>
-                                <input type="text" name="question" id="question" class="form-control"
-                                      value="{{ $faq->question ?? '' }}">
-                            </div>
-                        </div>
-                        <div class="col-md-12">
-                            <div class="mb-3 required">
-                                <label for="answer" class="form-label">Answer</label>
-                                <textarea name="answer" id="answer" class="form-control" rows="4" required>{{ $faq->answer ?? '' }}</textarea>
-                            </div>
-                        </div>
-                      </div>
-                    </x-form-card>
-              </div>
-
-              <!-- FAQ Listing Table -->
-              <div id="faqTableContainer">
-                  <livewire:faq-manage.faq-table />
-              </div>
+            <input type="text" name="question" id="question" maxlength="255"
+              class="form-control faq-field-control"
+              placeholder="e.g. How long does order delivery take?"
+              value="{{ $faq->question ?? '' }}">
+            <div id="question-error-container"></div>
           </div>
-      </div>
-   </div>
-</div>
-@endsection
-@push('component-scripts')
 
-@endpush
+          <div class="col-12">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <label for="answer" class="form-label faq-field-label mb-0">
+                Answer <span class="text-danger">*</span>
+              </label>
+              <span class="faq-field-hint">Displayed when the customer expands this FAQ</span>
+            </div>
+            <textarea name="answer" id="answer" class="form-control faq-field-control faq-textarea" rows="4"
+              placeholder="Write a clear, helpful answer..." required>{{ $faq->answer ?? '' }}</textarea>
+            <div id="answer-error-container"></div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <label for="btn_text" class="form-label faq-field-label mb-0">Button Text</label>
+              <span class="faq-optional-tag">Optional</span>
+            </div>
+            <div class="input-group faq-input-group">
+              <span class="input-group-text"><i class="ri-cursor-line"></i></span>
+              <input type="text" name="btn_text" id="btn_text" maxlength="255"
+                class="form-control faq-field-control"
+                placeholder="e.g. Track Your Order" value="{{ $faq->btn_text ?? '' }}">
+            </div>
+            <div id="btn_text-error-container"></div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <label for="btn_url" class="form-label faq-field-label mb-0">Button Url</label>
+              <span class="faq-optional-tag">Optional</span>
+            </div>
+            <div class="input-group faq-input-group">
+              <span class="input-group-text"><i class="ri-external-link-line"></i></span>
+              <input type="url" name="btn_url" id="btn_url" maxlength="255"
+                class="form-control faq-field-control"
+                placeholder="https://example.com/track-order" value="{{ $faq->btn_url ?? '' }}">
+            </div>
+            <div id="btn_url-error-container"></div>
+          </div>
+        </div>
+      </div>
+    </x-form-card>
+  </div>
+@endsection
 
 @section('page-scripts')
   <script src="{{ asset('/public/backend/assetss/js/jquery.validate.min.js') }}"></script>
   <script src="{{ asset('/public/common/js/custom_input.js?v=1' . time()) }}"></script>
-  <script src="{{ asset('/public/backend/assetss/select2/select2.min.js') }}"></script>
   <script>
-    // Safely encode the product data for JavaScript
-    const faqData = @json($faq ?? []);
-  </script>
-  <script>
-  /* $(document).ready(function() {
-    $('#addFaqBtn').on('click', function (e) {
-        e.preventDefault();
-        $('#faqTableContainer').show();
-        $('#faqFormContainer').show();
-    });
-  }) */
-</script>
-  <script>
-    $('#faq_category_id').select2({
-      'placeholder': 'Select a Category',
-    });
+    $(document).ready(function() {
+      let formID = `{{ Hashids::encode($faq->id ?? '') }}`;
+      const $questionInput = $('#question');
+      const $questionCounter = $('#questionCharCount');
 
-    let formID = `{{ Hashids::encode($faq->id ?? '') }}`;
+      function updateQuestionCounter() {
+        const len = ($questionInput.val() || '').length;
+        $questionCounter.text(`${len} / 255`);
+      }
 
-    $('#faqForm').validate({
-      rules: {
+      $questionInput.on('input', updateQuestionCounter);
+      updateQuestionCounter();
+
+      $('#faqForm').validate({
+        rules: {
           question: {
-              required: true,
-          },
-          faq_category_id: {
-              required: true
+            required: true,
+            maxlength: 255
           },
           answer: {
-              required: true,
+            required: true
           },
-      },
-      messages: {
+          btn_text: {
+            maxlength: 255
+          },
+          btn_url: {
+            url: true,
+            maxlength: 255
+          }
+        },
+        messages: {
           question: {
-              required: "{{ __('validation.required', ['attribute' => 'Question']) }}",
-          },
-          faq_category_id: {
-              required: "{{ __('validation.required', ['attribute' => 'Category']) }}"
+            required: "{{ __('validation.required', ['attribute' => 'Question']) }}",
+            maxlength: "{{ __('validation.max', ['attribute' => 'Question', 'max' => '255']) }}"
           },
           answer: {
-              required: "{{ __('validation.required', ['attribute' => 'Answer']) }}",
+            required: "{{ __('validation.required', ['attribute' => 'Answer']) }}"
           },
-      },
-      errorElement: "div",
-      errorPlacement: function(error, element) {
+          btn_text: {
+            maxlength: "{{ __('validation.max', ['attribute' => 'Button Text', 'max' => '255']) }}"
+          },
+          btn_url: {
+            url: "{{ __('validation.url', ['attribute' => 'Button Url']) }}",
+            maxlength: "{{ __('validation.max', ['attribute' => 'Button Url', 'max' => '255']) }}"
+          }
+        },
+        errorElement: "div",
+        errorPlacement: function(error, element) {
           let errorContainer = $(`#${element.attr('id')}-error-container`);
           if (errorContainer.length) {
-              error.appendTo(errorContainer);
+            error.appendTo(errorContainer);
           } else {
-              error.insertAfter(element);
+            error.insertAfter(element);
           }
-      },
-      highlight: function(element) {
+        },
+        highlight: function(element) {
           $(element).addClass("is-invalid").removeClass("is-valid");
-      },
-      unhighlight: function(element) {
+        },
+        unhighlight: function(element) {
           $(element).removeClass("is-invalid").addClass("is-valid");
-      },
-      submitHandler: function(form) {
+        },
+        submitHandler: function(form) {
           let url = "{{ route('admin.faqs.store') }}";
           if (formID) {
-              url = `{{ route('admin.faqs.update', ':id') }}`.replace(':id', formID);
+            url = `{{ route('admin.faqs.update', ':id') }}`.replace(':id', formID);
           }
           let formData = new FormData(form);
           $.ajax({
-              type: "POST",
-              url: url,
-              data: formData,
-              contentType: false,
-              processData: false,
-              success: function(response) {
-                  if (response.success) {
-                      swalNotify("Success!", response.message, "success");
-                      $('#faqFormContainer').hide();
-                      $('#addFaqBtn').show();
-                      $(form).find(".is-valid, .is-invalid").removeClass("is-valid is-invalid");
-                       $(form)[0].reset();
-                       $('#faq_category_id').val('').trigger('change');
-                      // Trigger Livewire to refresh the faq-table component
-                      if (window.Livewire) {
-                          if (typeof window.Livewire.dispatch === 'function') {
-                              window.Livewire.dispatch('refreshComponent', { component: 'faq-manage.faq-table' });
-                          } else if (typeof window.livewire.emit === 'function') {
-                              window.livewire.emit('refreshComponent', 'faq-manage.faq-table');
-                          }
-                      }
-                  } else {
-                      swalNotify("Oops!", response.message, "error");
-                  }
-              },
-              error: function(error) {
-                  console.log(error);
-                  swalNotify("Error!", error.responseJSON.message, "error");
+            type: "POST",
+            url: url,
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function(response) {
+              if (response.success) {
+                swalNotify("Success!", response.message, "success");
+                $(form).find(".is-valid, .is-invalid").removeClass("is-valid is-invalid");
+                setTimeout(function() {
+                  window.location.href = "{{ route('admin.faqs') }}";
+                }, 700);
+              } else {
+                swalNotify("Oops!", response.message, "error");
               }
+            },
+            error: function(error) {
+              const msg = error?.responseJSON?.message || "Something went wrong.";
+              swalNotify("Error!", msg, "error");
+            }
           });
-      }
+        }
+      });
     });
-
-    /* $('#addFaqBtn').on('click', function (e) {
-      // $('#faqTableContainer').hide();
-      $('#faqFormContainer').show();
-    }); */
   </script>
 @endsection

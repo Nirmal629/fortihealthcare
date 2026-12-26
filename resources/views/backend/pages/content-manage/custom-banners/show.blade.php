@@ -38,6 +38,13 @@
   $globalSpeed = $firstSettings['speed'] ?? '';
   $fourHoverCardSettings = json_decode($customBannerFourHoverCard->settings ?? '{}', true);
   $globalFourHoverCartTitle = $fourHoverCardSettings['title'] ?? '';
+  $bannerType = $bannerConfig['banner_type'] ?? 'web';
+  $platformLabel = match ($bannerType) {
+      'both' => 'Web & App',
+      'app' => 'Mobile App',
+      default => 'Web',
+  };
+  $bannerHeadingTitle = \Illuminate\Support\Str::title($bannerConfig['display_name'] ?? $cardHeader);
   $shouldHideButton =
       ($key === 'hover_card' && $customBanners->count() > 2) ||
       ($key === 'block_wrap' && $customBanners->count() > 0) ||
@@ -61,62 +68,106 @@
 @section('content')
   <x-breadcrumb :pageTitle="$pageTitle" :skipLevels="[1]" />
 
-  <div class="card card-h-100">
-    <div class="d-flex card-header justify-content-between align-items-center">
-      <h4 class="header-title mb-0">{{ $cardHeader }} </h4>
-      <div class="d-flex align-items-center">
-        <a id="toggleFormBtn" class="btn btn-sm btn-success {{ $shouldHideButton ? 'd-none' : '' }}">
-          Add Banner<i class="mdi mdi-plus ms-1 font-16"></i></a>
+  <div class="card card-h-100 banner-manage-page">
+    <div class="d-flex card-header justify-content-between align-items-center flex-wrap gap-2 banner-manage-header">
+      <div class="banner-manage-header-left">
+        <div class="banner-manage-title-row">
+          <h4 class="banner-manage-title m-0">{{ $bannerHeadingTitle }}</h4>
+          <span class="banner-header-badge banner-header-platform-badge">{{ $platformLabel }}</span>
+          <span class="banner-header-badge {{ $customBanners->count() > 0 ? 'banner-header-count-badge' : 'banner-header-empty-badge' }}">
+            {{ $customBanners->count() }} {{ $customBanners->count() === 1 ? 'item' : 'items' }}
+          </span>
+        </div>
+        @if (!empty($bannerConfig['default_image_size']))
+          <div class="banner-manage-size-line">
+            Image Size: {{ $bannerConfig['default_image_size'] }}
+          </div>
+        @endif
+      </div>
+      <div class="banner-manage-header-actions">
+        <a href="{{ route('admin.banners') }}" class="btn banner-outline-btn">
+          <i class="ri-arrow-left-line"></i> Back
+        </a>
+        <a id="toggleFormBtn" class="btn btn-primary banner-add-btn {{ $shouldHideButton ? 'd-none' : '' }}">
+          <i class="ri-add-line"></i> Add Banner
+        </a>
       </div>
     </div>
-    <div class="card-body">
+    <div class="card-body banner-manage-body">
       @if ($key === 'ticker')
-        <form id="globalSpeedForm" class="mb-4 border p-3">
+        <form id="globalSpeedForm" class="banner-subpanel mb-3">
           @csrf
           <input type="hidden" name="position" value="ticker_speed">
-          <div class="row mb-3 d-flex align-items-center">
-            <div class="col-md-4 required">
-              <label>Global Speed (In Seconds.)</label>
-              <input type="text" class="form-control only-integers" name="speed" id="globalSpeedInput" min="1"
-                max="10" step="1"
-                value="{{ !empty($globalSpeed) ? $globalSpeed / 1000 : $banner_config_speed }}">
-
+          <div class="banner-subpanel-header">
+            <span class="banner-subpanel-icon"><i class="ri-timer-flash-line"></i></span>
+            <div>
+              <h6 class="mb-0 fw-semibold">Ticker Speed Settings</h6>
+              <span class="text-muted small">Configure scroll interval in seconds (1 to 10s)</span>
             </div>
-            <div class="col-md-4 mt-3">
-              <button type="submit" class="btn btn-outline-primary">Save</button>
+          </div>
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4 required">
+              <label for="globalSpeedInput" class="form-label banner-field-label">Global Speed (In Seconds)</label>
+              <input type="text" class="form-control banner-field-control only-integers" name="speed" id="globalSpeedInput"
+                min="1" max="10" step="1"
+                value="{{ !empty($globalSpeed) ? $globalSpeed / 1000 : $banner_config_speed }}">
+            </div>
+            <div class="col-md-4">
+              <button type="submit" class="btn banner-primary-btn">
+                <i class="ri-save-line"></i> Save Speed
+              </button>
             </div>
           </div>
         </form>
       @elseif($key === 'four_hover_cards')
-        <form id="globalFourHoverTitleForm" class="mb-4 border p-3">
+        <form id="globalFourHoverTitleForm" class="banner-subpanel mb-3">
           @csrf
           <input type="hidden" name="position" value="four_hover_card_title">
-          <div class="row mb-3 d-flex align-items-center">
-            <div class="col-md-4 required">
-              <label>Main Title</label>
-              <input type="text" class="form-control" name="title" id="globalTitleInput"
-                value="{{ !empty($globalFourHoverCartTitle) ? $globalFourHoverCartTitle : '' }}">
-
+          <div class="banner-subpanel-header">
+            <span class="banner-subpanel-icon"><i class="ri-heading"></i></span>
+            <div>
+              <h6 class="mb-0 fw-semibold">Section Heading</h6>
+              <span class="text-muted small">Main title displayed above the Four Hover Cards block</span>
             </div>
-            <div class="col-md-4 mt-3">
-              <button type="submit" class="btn btn-outline-primary">Save</button>
+          </div>
+          <div class="row g-3 align-items-end">
+            <div class="col-md-5 required">
+              <label for="globalTitleInput" class="form-label banner-field-label">Main Title</label>
+              <input type="text" class="form-control banner-field-control" name="title" id="globalTitleInput"
+                value="{{ !empty($globalFourHoverCartTitle) ? $globalFourHoverCartTitle : '' }}" placeholder="Enter section heading...">
+            </div>
+            <div class="col-md-4">
+              <button type="submit" class="btn banner-primary-btn">
+                <i class="ri-save-line"></i> Save Title
+              </button>
             </div>
           </div>
         </form>
       @endif
 
       {{-- Add / Edit Form --}}
-      <form id="addBannerForm" class="mb-4 border p-3 d-none" enctype="multipart/form-data">
+      <form id="addBannerForm" class="banner-subpanel banner-form-panel mb-3 d-none" enctype="multipart/form-data">
         <input type="hidden" name="position" value="{{ $key }}">
         <input type="hidden" name="id" id="bannerId">
         <input type="hidden" name="custom_order" id="customOrderInput">
+
+        <div class="banner-subpanel-header">
+          <span class="banner-subpanel-icon"><i class="ri-image-edit-line"></i></span>
+          <div>
+            <h6 class="mb-0 fw-semibold" id="bannerFormModeTitle">Banner Details</h6>
+            <span class="text-muted small">Configure creative assets, link, and display content for this placement</span>
+          </div>
+        </div>
+
         @if ($key === 'book_collection_banner')
-          <div class="col-md-12 mt-4">
-            <label><strong>Upload Image & Add Hotspots (Product SKUs)</strong></label>
+          <div class="col-md-12 mb-3">
+            <label for="bannerImageInput_book_collection_banner" class="form-label banner-field-label">
+              Upload Image &amp; Add Hotspots (Product SKUs)
+            </label>
 
             {{-- Image input --}}
             <input type="file" name="coordinates_image" id="bannerImageInput_book_collection_banner" accept="image/*"
-              class="form-control mb-3">
+              class="form-control banner-field-control mb-3">
 
             {{-- Image + hotspot container --}}
             <div class="hotspot-editor border rounded position-relative d-inline-block" style="display:none;">
@@ -128,17 +179,13 @@
             {{-- <input type="hidden" name="options[hotspots]" id="hotspotData"> --}}
             <input type="hidden" name="coordinates[hotspots]" id="hotspotData" value='@json($banner->settings['coordinates']['hotspots'] ?? [])'>
 
-            <p class="text-muted mt-2">
-              Click anywhere on the image to add a Product SKU hotspot.<br>
-              Right-click on a point to remove it.
+            <p class="text-muted small mt-2 mb-0">
+              Click anywhere on the image to add a Product SKU hotspot. Right-click on a point to remove it.
             </p>
           </div>
         @endif
 
-
-
-
-        <div class="row mb-3">
+        <div class="row g-3 mb-3">
           @php
             $fields = [
                 'title' => ['type' => 'text', 'label' => 'Title', 'id' => 'titleInput', 'col' => 'col-md-4 required'],
@@ -273,43 +320,42 @@
           @foreach ($fields as $name => $config)
             @if (!empty($bannerConfig[$name]))
               <div class="{{ $config['col'] ?? 'col-md-6' }}">
-                <label>
+                <label class="form-label banner-field-label" for="{{ $config['id'] ?? $name }}">
                   {{ $config['label'] ?? ucfirst($name) }}
 
                   {{-- Size hints --}}
                   @if ($name === 'image' && !empty($bannerConfig['default_image_size']))
-                    <span class="text-muted">({{ $bannerConfig['default_image_size'] }})</span>
+                    <span class="text-muted fw-normal">({{ $bannerConfig['default_image_size'] }})</span>
                   @elseif ($name === 'hover_image' && !empty($bannerConfig['default_hover_image_size']))
-                    <span class="text-muted">({{ $bannerConfig['default_hover_image_size'] }})</span>
+                    <span class="text-muted fw-normal">({{ $bannerConfig['default_hover_image_size'] }})</span>
                   @endif
                 </label>
 
                 {{-- Main Image --}}
                 @if ($name === 'image')
-                  <input type="file" class="form-control {{ $config['class'] ?? '' }}" name="image"
+                  <input type="file" class="form-control banner-field-control {{ $config['class'] ?? '' }}" name="image"
                     id="{{ $config['id'] ?? 'imageInput' }}" {{ $config['extra'] ?? '' }}>
 
                   <input type="hidden" name="image_existing" id="imageExistingInput">
 
-                  <div id="imagePreviewWrapper" class="mt-2" style="display:none;">
-                    <img id="imagePreview" src="" alt="Preview" style="max-width: 60%; height: auto;">
+                  <div id="imagePreviewWrapper" class="banner-upload-preview-box mt-2" style="display:none;">
+                    <img id="imagePreview" src="" alt="Preview">
                   </div>
 
                   {{-- Hover Image --}}
                 @elseif ($name === 'hover_image')
-                  <input type="file" class="form-control {{ $config['class'] ?? '' }}" name="hover_image"
+                  <input type="file" class="form-control banner-field-control {{ $config['class'] ?? '' }}" name="hover_image"
                     id="{{ $config['id'] ?? 'hoverImageInput' }}" {{ $config['extra'] ?? '' }}>
 
                   <input type="hidden" name="hover_image_existing" id="hoverImageExistingInput">
 
-                  <div id="hoverImagePreviewWrapper" class="mt-2" style="display:none;">
-                    <img id="hoverImagePreview" src="" alt="Hover Preview"
-                      style="max-width: 60%; height: auto;">
+                  <div id="hoverImagePreviewWrapper" class="banner-upload-preview-box mt-2" style="display:none;">
+                    <img id="hoverImagePreview" src="" alt="Hover Preview">
                   </div>
 
                   {{-- Default input --}}
                 @else
-                  <input type="{{ $config['type'] ?? 'text' }}" class="form-control {{ $config['class'] ?? '' }}"
+                  <input type="{{ $config['type'] ?? 'text' }}" class="form-control banner-field-control {{ $config['class'] ?? '' }}"
                     name="{{ $name }}" id="{{ $config['id'] ?? $name }}"
                     value="{{ $config['value'] ?? '' }}">
                 @endif
@@ -322,7 +368,9 @@
           @if (!empty($specialFields[$key]))
             @foreach ($specialFields[$key] as $name)
               <div class="{{ $specialInputs[$name]['col'] }}">
-                <label>{{ $specialInputs[$name]['label'] }}</label>
+                <label class="form-label banner-field-label" for="{{ $specialInputs[$name]['id'] }}">
+                  {{ $specialInputs[$name]['label'] }}
+                </label>
                 @if ($specialInputs[$name]['type'] === 'textarea')
                   <textarea class="form-control" name="{{ $name }}" id="{{ $specialInputs[$name]['id'] }}"
                     rows="{{ $specialInputs[$name]['rows'] }}"></textarea>
@@ -336,7 +384,7 @@
                   </select>
                 @else
                   <input type="{{ $specialInputs[$name]['type'] }}"
-                    class="form-control {{ $specialInputs[$name]['class'] ?? '' }}" name="{{ $name }}"
+                    class="form-control banner-field-control {{ $specialInputs[$name]['class'] ?? '' }}" name="{{ $name }}"
                     id="{{ $specialInputs[$name]['id'] }}"
                     @if (!empty($specialInputs[$name]['value'])) value="{{ $specialInputs[$name]['value'] }}" @endif>
                 @endif
@@ -345,78 +393,120 @@
           @endif
         </div>
 
-        <button type="submit" class="btn btn-primary">Save</button>
-        <button type="button" id="cancelFormBtn" class="btn btn-secondary">Cancel</button>
+        <div class="banner-form-footer">
+          <button type="button" id="cancelFormBtn" class="btn banner-outline-btn">Cancel</button>
+          <button type="submit" class="btn banner-primary-btn">
+            <i class="ri-check-line"></i> Save Banner
+          </button>
+        </div>
       </form>
+
+      @if ($customBanners->count() > 2)
+        <div class="banner-list-hint mb-2">
+          <i class="ri-drag-move-2-line"></i>
+          <span>Drag rows using the handle on the left to reorder, then click <strong>Save Order</strong>.</span>
+        </div>
+      @endif
 
       <div class="dd" id="bannerListContainer">
         <ol class="dd-list list-group" id="bannerList">
           @foreach ($customBanners as $banner)
-            @php $settings = json_decode($banner->settings, true) ?: []; @endphp
-            <li class="dd-item list-group-item d-flex align-items-center py-3 px-1"
+            @php
+              $settings = json_decode($banner->settings, true) ?: [];
+              $itemTitle = trim((string) ($banner->title ?? ''));
+              if ($key === 'home_page_top_category_banner' && $itemTitle === '') {
+                  $itemTitle = 'Top Categories';
+              } elseif ($itemTitle === '') {
+                  $itemTitle = ($bannerConfig['display_name'] ?? 'Banner') . ' #' . $loop->iteration;
+              }
+            @endphp
+            <li class="dd-item list-group-item d-flex align-items-center"
               data-id="{{ Hashids::encode($banner->id) }}" data-settings="{{ htmlentities(json_encode($settings)) }}">
-              <div class="dd-handle w-100">
-                <i class="ri-drag-move-2-line text-muted"></i>
-                <div class="flex-grow-1 d-flex align-items-center ms-2">
-                  @if (!empty($settings['image']))
-                    <img src="{{ asset("public/uploads/banners/{$settings['image']}") }}" class="rounded me-3"
-                      style="width: 70px; height: 70px; object-fit: contain;"
-                      alt="{{ $settings['alt_text'] ?? 'Banner' }}">
-                  @elseif (!empty($settings['coordinates_image']))
-                    <img src="{{ asset("public/uploads/banners/{$settings['coordinates_image']}") }}"
-                      class="rounded me-3" style="width: 70px; height: 70px; object-fit: contain;"
-                      alt="{{ $settings['alt_text'] ?? 'Banner' }}">
-                  @else
-                    <div class="me-3" style="width: 70px; height: 70px;"></div>
-                  @endif
-
-                  @if ($key != 'hero' && $key != 'four_hover_cards')
-                    <strong class="banner-title">{{ $banner->title ?: '' }}</strong>
-                  @endif
-                  @if ($key == 'home_page_top_category_banner')
-                    <strong class="banner-title">Top Categories</strong>
-                  @endif
-
+              <div class="dd-handle flex-grow-1 min-w-0">
+                <div class="banner-dd-row-inner">
+                  <span class="banner-drag-grip" title="Drag to reorder">
+                    <i class="ri-drag-move-2-line"></i>
+                  </span>
+                  <div class="banner-item-thumb-box">
+                    @if (!empty($settings['image']))
+                      <img src="{{ asset("public/uploads/banners/{$settings['image']}") }}"
+                        alt="{{ $settings['alt_text'] ?? 'Banner' }}">
+                    @elseif (!empty($settings['coordinates_image']))
+                      <img src="{{ asset("public/uploads/banners/{$settings['coordinates_image']}") }}"
+                        alt="{{ $settings['alt_text'] ?? 'Banner' }}">
+                    @else
+                      <i class="ri-layout-4-line banner-item-placeholder-icon"></i>
+                    @endif
+                  </div>
+                  <div class="banner-item-info min-w-0">
+                    <div class="banner-item-title-row">
+                      <strong class="banner-title text-truncate">{{ $itemTitle }}</strong>
+                      @if (!empty($banner->sub_title))
+                        <span class="banner-item-subtitle text-truncate">{{ $banner->sub_title }}</span>
+                      @endif
+                    </div>
+                    <div class="banner-item-meta-line">
+                      @if (!empty($settings['product_sku']))
+                        <span class="banner-item-chip"><i class="ri-barcode-line"></i> SKU: {{ $settings['product_sku'] }}</span>
+                      @endif
+                      @if (!empty($settings['btn_text']))
+                        <span class="banner-item-chip"><i class="ri-cursor-line"></i> {{ $settings['btn_text'] }}</span>
+                      @endif
+                      @if (!empty($settings['hyper_link']))
+                        <span class="banner-item-chip banner-item-link text-truncate">
+                          <i class="ri-link"></i> {{ $settings['hyper_link'] }}
+                        </span>
+                      @endif
+                    </div>
+                  </div>
                 </div>
               </div>
-              <span class="btn btn-success btn-sm button-edit pt-4" data-id="{{ Hashids::encode($banner->id) }}"
-                data-title="{{ $banner->title ?? '' }}" data-sub_title="{{ $banner->sub_title ?? '' }}"
-                data-hyper="{{ $settings['hyper_link'] ?? '' }}" data-alt="{{ $settings['alt_text'] ?? '' }}"
-                data-image="{{ $settings['image'] ?? '' }}" data-hoverimage="{{ $settings['hover_image'] ?? '' }}"
-                data-product_sku="{{ $settings['product_sku'] ?? '' }}"
-                data-content="{{ $settings['content'] ?? '' }}" data-btn_text="{{ $settings['btn_text'] ?? '' }}"
-                data-btn_color="{{ $settings['btn_color'] ?? '' }}"
-                data-skip_btn_text="{{ $settings['skip_btn_text'] ?? '' }}"
-                data-skip_btn_color="{{ $settings['skip_btn_color'] ?? '' }}"
-                data-bg_color="{{ $settings['bg_color'] ?? '' }}" data-custom_order="{{ $banner->custom_order }}"
-                data-option="{{ json_encode($settings['options'] ?? []) }}"
-                data-single_option="{{ $settings['single_option'] ?? '' }}">
-
-                <i class="ri-pencil-line"></i>
-              </span>
-              <span class="btn btn-danger btn-sm button-delete pt-4 pe-2" data-id="{{ Hashids::encode($banner->id) }}"
-                style="cursor: pointer;">
-                <i class="ri-delete-bin-line"></i>
-              </span>
+              <div class="banner-item-actions ms-auto">
+                <span class="btn btn-success btn-sm button-edit" data-id="{{ Hashids::encode($banner->id) }}"
+                  data-title="{{ $banner->title ?? '' }}" data-sub_title="{{ $banner->sub_title ?? '' }}"
+                  data-hyper="{{ $settings['hyper_link'] ?? '' }}" data-alt="{{ $settings['alt_text'] ?? '' }}"
+                  data-image="{{ $settings['image'] ?? '' }}" data-hoverimage="{{ $settings['hover_image'] ?? '' }}"
+                  data-product_sku="{{ $settings['product_sku'] ?? '' }}"
+                  data-content="{{ $settings['content'] ?? '' }}" data-btn_text="{{ $settings['btn_text'] ?? '' }}"
+                  data-btn_color="{{ $settings['btn_color'] ?? '' }}"
+                  data-skip_btn_text="{{ $settings['skip_btn_text'] ?? '' }}"
+                  data-skip_btn_color="{{ $settings['skip_btn_color'] ?? '' }}"
+                  data-bg_color="{{ $settings['bg_color'] ?? '' }}" data-custom_order="{{ $banner->custom_order }}"
+                  data-option="{{ json_encode($settings['options'] ?? []) }}"
+                  data-single_option="{{ $settings['single_option'] ?? '' }}" title="Edit Banner">
+                  <i class="ri-pencil-line"></i>
+                </span>
+                <span class="btn btn-danger btn-sm button-delete" data-id="{{ Hashids::encode($banner->id) }}"
+                  style="cursor: pointer;" title="Delete Banner">
+                  <i class="ri-delete-bin-line"></i>
+                </span>
+              </div>
             </li>
           @endforeach
         </ol>
       </div>
 
-      <div class="row">
-        <div class="col-md-12 mt-2">
-          <div class="d-flex justify-content-between align-items-center">
-            <div class="back-btn">
-              <a href="{{ route('admin.banners') }}" title="Back"
-                class="d-flex justify-content-start align-items-center font-16">
-                <i class="uil-angle-left font-18 me-1"></i>Back
-              </a>
-            </div>
-            @if ($customBanners->count() > 2)
-              <button id="saveOrderBtn" class="btn btn-primary mt-3">Save Order</button>
-            @endif
-          </div>
+      @if ($customBanners->count() === 0)
+        <div class="banner-empty-filter-state mt-2 mb-3">
+          <span class="banner-empty-icon">
+            <i class="ri-image-add-line"></i>
+          </span>
+          <h5 class="mb-1">No Banners Added Yet</h5>
+          <p class="text-muted small mb-0">
+            Click <strong>Add Banner</strong> above to upload or configure an item for this placement.
+          </p>
         </div>
+      @endif
+
+      <div class="banner-manage-footer">
+        <a href="{{ route('admin.banners') }}" title="Back" class="btn banner-outline-btn">
+          <i class="ri-arrow-left-line"></i> Back to Banners
+        </a>
+        @if ($customBanners->count() > 2)
+          <button id="saveOrderBtn" class="btn banner-primary-btn">
+            <i class="ri-sort-asc"></i> Save Order
+          </button>
+        @endif
       </div>
     </div>
   </div>
@@ -619,6 +709,11 @@
         @endif
         if (ckeditor5Instances.content) ckeditor5Instances.content.setData('');
         else $('#content').val('');
+        const modeTitle = document.getElementById('bannerFormModeTitle');
+        if (modeTitle) modeTitle.textContent = 'Add Banner';
+        if (!form.classList.contains('d-none')) {
+          form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
       });
 
       cancelBtn.addEventListener('click', () => {
@@ -858,6 +953,10 @@
           $('#hoverImagePreviewWrapper, #hoverImageExistingInput').val('').hide();
         }
         $('#addBannerForm').removeClass('d-none');
+        const modeTitle = document.getElementById('bannerFormModeTitle');
+        if (modeTitle) modeTitle.textContent = 'Edit Banner';
+        const formEl = document.getElementById('addBannerForm');
+        if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
 
       $('.button-delete').on('click', function() {

@@ -3,35 +3,43 @@
 @endsection
 @section('content')
   <x-breadcrumb :pageTitle="$pageTitle" :skipLevels="$productAttribute->id ? [1] : []" />
-  <x-form-card :formTitle="$cardHeader" :backRoute="route('admin.product-attributes')" :formId="'attributeForm'">
-    <div class="row">
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label for="title" class="form-label">Name</label>
-          <input type="text" name="attribute_title" id="attribute_title" class="form-control only-alphabet-symbols"
-            value="{{ $productAttribute->name ?? '' }}">
-          <div id="attribute_title-error-container"></div>
+  <div class="faq-form-page">
+    <x-form-card :formTitle="$cardHeader" :backRoute="route('admin.product-attributes')" :formId="'attributeForm'">
+      <div class="faq-form-grid">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="required">
+              <label for="attribute_title" class="form-label faq-field-label mb-1">Name</label>
+              <input type="text" name="attribute_title" id="attribute_title"
+                class="form-control faq-field-control only-alphabet-symbols"
+                placeholder="e.g. Pack Size"
+                value="{{ $productAttribute->name ?? '' }}">
+              <div id="attribute_title-error-container"></div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="required">
+              <label for="sequence" class="form-label faq-field-label mb-1">Sequence</label>
+              <input type="text" name="sequence" id="sequence"
+                class="form-control faq-field-control only-integers"
+                placeholder="e.g. 1"
+                value="{{ $productAttribute->sequence ?? 1 }}">
+              <div id="sequence-error-container"></div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="required">
+              <label for="div_status" class="form-label faq-field-label mb-1">Status </label>
+              <select name="status" id="div_status" class="form-select faq-field-control">
+                <option value="1" {{ $productAttribute->status === 1 ? 'selected' : '' }}>Active</option>
+                <option value="0" {{ $productAttribute->status === 0 ? 'selected' : '' }}>Inactive</option>
+              </select>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label for="sequence" class="form-label">Sequence</label>
-          <input type="text" name="sequence" id="sequence" class="form-control only-integers"
-            value="{{ $productAttribute->sequence ?? 1 }}">
-          <div id="sequence-error-container"></div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label class="form-label">Status </label>
-          <select name="status" id="div_status" class="form-select">
-            <option value="1" {{ $productAttribute->status === 1 ? 'selected' : '' }}>Active</option>
-            <option value="0" {{ $productAttribute->status === 0 ? 'selected' : '' }}>Inactive</option>
-          </select>
-        </div>
-      </div>
-    </div>
-  </x-form-card>
+    </x-form-card>
+  </div>
   <!-- end row -->
 @endsection
 @section('page-scripts')

@@ -14,15 +14,17 @@ class ListCard extends Component
   public $addBtnShow;
   public $exportBtnShow;
   public $headerShow;
+  public $refreshBtnShow;
   /**
    * Create a new component instance.
    */
-  public function __construct(string $cardHeader = '', string $baseRoute = '', bool $addBtnShow = true, bool $exportBtnShow = true, bool $headerShow = true)
+  public function __construct(string $cardHeader = '', string $baseRoute = '', bool $addBtnShow = true, bool $exportBtnShow = true, bool $headerShow = true, bool $refreshBtnShow = true)
   {
     $this->cardHeader = $cardHeader;
     $this->addBtnShow = $addBtnShow;
     $this->exportBtnShow = $exportBtnShow;
     $this->headerShow = $headerShow;
+    $this->refreshBtnShow = $refreshBtnShow;
     if ($baseRoute != '') {
       $this->addBtn = $baseRoute . '.create';
       $this->exportUrl = $exportBtnShow ? ($baseRoute . '.export') : null;

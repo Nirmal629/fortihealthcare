@@ -8,6 +8,18 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
        (\$el.closest('{$scrollTo}') || document.querySelector('{$scrollTo}')).scrollIntoView()
     JS
     : '';
+
+$currentPage = (int) $paginator->currentPage();
+$lastPage = (int) $paginator->lastPage();
+$maxVisiblePages = 5;
+
+if ($lastPage <= $maxVisiblePages) {
+    $startPage = 1;
+    $endPage = $lastPage;
+} else {
+    $startPage = max(1, min($currentPage - 3, $lastPage - ($maxVisiblePages - 1)));
+    $endPage = min($lastPage, $startPage + ($maxVisiblePages - 1));
+}
 @endphp
 
 <div>
@@ -34,24 +46,14 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
               </button>
             </li>
 
-            {{-- Pagination Elements --}}
-            @foreach ($elements as $element)
-                {{-- "Three Dots" Separator --}}
-                @if (is_string($element))
-                    <li class="page-item disabled"><span class="page-link modern-page-link">{{ $element }}</span></li>
-                @endif
-
-                {{-- Array Of Links --}}
-                @if (is_array($element))
-                    @foreach ($element as $page => $url)
-                        <li class="page-item {{ $page == $paginator->currentPage() ? 'active' : '' }}">
-                          <button type="button" class="page-link modern-page-link" wire:click="gotoPage({{ $page }}, '{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}">
-                            {{ $page }}
-                          </button>
-                        </li>
-                    @endforeach
-                @endif
-            @endforeach
+            {{-- Pagination Elements (max 5 visible pages, sliding window) --}}
+            @for ($page = $startPage; $page <= $endPage; $page++)
+              <li class="page-item {{ $page == $currentPage ? 'active' : '' }}" wire:key="paginator-{{ $paginator->getPageName() }}-page-{{ $page }}">
+                <button type="button" class="page-link modern-page-link" wire:click="gotoPage({{ $page }}, '{{ $paginator->getPageName() }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}">
+                  {{ $page }}
+                </button>
+              </li>
+            @endfor
 
             {{-- Next Page Link (>) --}}
             <li class="page-item {{ $paginator->hasMorePages() ? '' : 'disabled' }}">

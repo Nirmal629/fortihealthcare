@@ -2,48 +2,60 @@
 
 @section('content')
   <x-breadcrumb :pageTitle="$pageTitle" :skipLevels="$customer->id ? [1] : []" />
-  <x-form-card :formTitle="$cardHeader" :backRoute="route('admin.customers')" :formId="'customerForm'">
-    <div class="row">
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label class="form-label">First Name</label>
-          <input class="form-control only-alphabet-symbols" type="text" name="firstname" id="firstname"
-            value="{{ $customer->first_name }}">
-          <div id="firstname-error-container"></div>
-        </div>
-      </div>
+  <div class="faq-form-page">
+    <x-form-card :formTitle="$cardHeader" :backRoute="route('admin.customers')" :formId="'customerForm'">
+      <div class="faq-form-grid">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="required">
+              <label for="firstname" class="form-label faq-field-label mb-1">First Name</label>
+              <input class="form-control faq-field-control only-alphabet-symbols" type="text" name="firstname" id="firstname"
+                placeholder="e.g. John"
+                value="{{ $customer->first_name }}">
+              <div id="firstname-error-container"></div>
+            </div>
+          </div>
 
-      <div class="col-md-4">
-        <div class="mb-3 not-required">
-          <label class="form-label">Last Name</label>
-          <input class="form-control only-alphabet-symbols" type="text" name="lastname" id="lastname"
-            value="{{ $customer->last_name }}">
-          <div id="lastname-error-container"></div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label class="form-label">Email</label>
-          <input class="form-control" type="email" name="customeremail" id="customeremail"
-            value="{{ $customer->email }}" readonly>
-          <div id="customeremail-error-container"></div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <x-phone-number :required="false" :previousValue="$customer->phone" :name="'customerphone'" :id="'customerphone'" />
-      </div>
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label class="form-label">Status</label>
-          <select name="status" id="div_status" class="form-select">
-            <option value="1" {{ $customer->status === 1 ? 'selected' : '' }}>Active</option>
-            <option value="2" {{ $customer->status === 2 ? 'selected' : '' }}>Revoked</option>
-          </select>
-        </div>
-      </div>
+          <div class="col-md-4">
+            <div class="not-required">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <label for="lastname" class="form-label faq-field-label mb-0">Last Name</label>
+                <span class="faq-optional-tag">Optional</span>
+              </div>
+              <input class="form-control faq-field-control only-alphabet-symbols" type="text" name="lastname" id="lastname"
+                placeholder="e.g. Doe"
+                value="{{ $customer->last_name }}">
+              <div id="lastname-error-container"></div>
+            </div>
+          </div>
 
-    </div>
-  </x-form-card>
+          <div class="col-md-4">
+            <div class="required">
+              <label for="customeremail" class="form-label faq-field-label mb-1">Email</label>
+              <input class="form-control faq-field-control" type="email" name="customeremail" id="customeremail"
+                placeholder="e.g. john@example.com"
+                value="{{ $customer->email }}" {{ $customer->id ? 'readonly' : '' }}>
+              <div id="customeremail-error-container"></div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <x-phone-number :required="false" :previousValue="$customer->phone" :name="'customerphone'" :id="'customerphone'" />
+          </div>
+
+          <div class="col-md-6">
+            <div class="required">
+              <label for="div_status" class="form-label faq-field-label mb-1">Status</label>
+              <select name="status" id="div_status" class="form-select faq-field-control">
+                <option value="1" {{ ($customer->status ?? 1) === 1 ? 'selected' : '' }}>Active</option>
+                <option value="2" {{ $customer->status === 2 ? 'selected' : '' }}>Revoked</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </x-form-card>
+  </div>
 @endsection
 @section('page-scripts')
   <script src="{{ asset('/public/backend/assetss/js/jquery.validate.min.js') }}"></script>
@@ -149,13 +161,25 @@
                 swalNotify("Success!", response.message, "success");
                 if (!formID) {
                   form.reset();
+                  setTimeout(function() {
+                    window.location.href = "{{ route('admin.customers') }}";
+                  }, 700);
                 }
               } else {
                 swalNotify("Oops!", response.message, "error");
               }
             },
             error: function(error) {
-              swalNotify("Error!", error.responseJSON.message, "error");
+              const errors = error?.responseJSON?.errors;
+              if (errors && typeof errors === "object") {
+                const firstMsg = Object.values(errors).flat()[0];
+                if (firstMsg) {
+                  swalNotify("Error!", firstMsg, "error");
+                  return;
+                }
+              }
+              const msg = error?.responseJSON?.message || "Something went wrong.";
+              swalNotify("Error!", msg, "error");
             }
           })
         }

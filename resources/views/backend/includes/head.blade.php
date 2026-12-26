@@ -11,15 +11,15 @@
   <script src={{ asset('/public/backend/assetss/js/theme-config.js') }}></script>
 
   <!-- App css -->
-  <link href={{ asset('/public/backend/assetss/app-saas.min.css?v=' . time()) }} rel="stylesheet" type="text/css"
+  <link href="{{ asset('/public/backend/assetss/app-saas.min.css') }}?v={{ @filemtime(public_path('backend/assetss/app-saas.min.css')) ?: 1 }}" rel="stylesheet" type="text/css"
     id="app-style" />
-  <link href={{ asset('/public/backend/assetss/dart-scss/style.css?v=' . time()) }} rel="stylesheet" type="text/css" />
+  <link href="{{ asset('/public/backend/assetss/dart-scss/style.css') }}?v={{ @filemtime(public_path('backend/assetss/dart-scss/style.css')) ?: 1 }}" rel="stylesheet" type="text/css" />
 
   <!-- Icons css -->
-  <link href={{ asset('/public/backend/assetss/icons.min.css') }} rel="stylesheet" type="text/css" />
+  <link href="{{ asset('/public/backend/assetss/icons.min.css') }}" rel="stylesheet" type="text/css" />
 
   <!-- Modern Dashboard Layout CSS -->
-  <link href={{ asset('/public/backend/assetss/modern-dashboard-layout.css?v=' . time()) }} rel="stylesheet" type="text/css" />
+  <link href="{{ asset('/public/backend/assetss/modern-dashboard-layout.css') }}?v={{ @filemtime(public_path('backend/assetss/modern-dashboard-layout.css')) ?: 1 }}" rel="stylesheet" type="text/css" />
 
   {{-- Favicon --}}
   <link rel="shortcut icon" href={{ asset('/public/backend/assetss/images/favicon/favicon-32x32.png') }}>

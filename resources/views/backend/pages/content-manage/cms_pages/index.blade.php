@@ -3,9 +3,11 @@
 @endsection
 @section('content')
   <x-breadcrumb :pageTitle="$pageTitle" :skipLevels=[] />
-  <x-list-card :cardHeader="$cardHeader" :baseRoute="'admin.cms-pages'">
-    <livewire:content-manage.cms-page-table />
-  </x-list-card>
+  <div class="dashboard-order-summary modules-list-page">
+    <x-list-card :cardHeader="$cardHeader" :baseRoute="'admin.cms-pages'" :addBtnShow="false" :exportBtnShow="false" :headerShow="false">
+      <livewire:content-manage.cms-page-table />
+    </x-list-card>
+  </div>
 @endsection
 @section('page-scripts')
 @endsection

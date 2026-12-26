@@ -7,15 +7,9 @@
 @section('content')
   <x-breadcrumb :pageTitle="$pageTitle" :skipLevels="[]" />
 
-  <x-list-card :cardHeader="$cardHeader" :baseRoute="'admin.newsletter'">
-    <livewire:promotions.newsletter-table />
-  </x-list-card>
+  <div class="dashboard-order-summary modules-list-page">
+    <x-list-card :cardHeader="$cardHeader" :baseRoute="'admin.newsletter'" :addBtnShow="false" :exportBtnShow="false" :headerShow="false">
+      <livewire:promotions.newsletter-table />
+    </x-list-card>
+  </div>
 @endsection
-
-@push('component-scripts')
-  <script>
-    $(document).ready(function() {
-      $('#addBtn').attr('style', 'display: none !important');
-    });
-  </script>
-@endpush

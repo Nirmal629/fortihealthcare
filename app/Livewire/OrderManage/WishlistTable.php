@@ -29,31 +29,42 @@ class WishlistTable extends BaseComponent
     $this->sortDirection = 'DESC';
   }
 
+  public function moduleChanged($userId = null)
+  {
+    $decoded = $userId ? (Hashids::decode((string) $userId)[0] ?? null) : null;
+    $this->userId = $decoded;
+    $this->resetPage();
+  }
+
   public function getQuery($filtered = false)
   {
     $sortColumnMap = [
       'userDetails->first_name' => 'users.first_name',
-      'userDetails->email' => 'users.email',
+      'userDetails->email'      => 'users.email',
     ];
+    $allowedDirectSorts = ['carts.created_at', 'carts.updated_at', 'created_at', 'updated_at'];
 
-    $sortColumn = $sortColumnMap[$this->sortColumn] ?? $this->sortColumn;
+    $isUserSort = array_key_exists($this->sortColumn, $sortColumnMap);
+    if ($isUserSort) {
+      $sortColumn = $sortColumnMap[$this->sortColumn];
+    } elseif (in_array($this->sortColumn, $allowedDirectSorts, true)) {
+      $sortColumn = str_starts_with($this->sortColumn, 'carts.') ? $this->sortColumn : 'carts.' . $this->sortColumn;
+    } else {
+      $sortColumn = 'carts.created_at';
+    }
+    $sortDirection = strtoupper((string) $this->sortDirection) === 'ASC' ? 'ASC' : 'DESC';
 
     $query = Cart::query()
+      ->with([
+        'userDetails:id,first_name,middle_name,last_name,email',
+        'productVariant:id,name',
+        'productVariant.images.gallery:id,file_name',
+      ])
       ->where('carts.is_saved_for_later', 1)
-      ->when(
-        in_array($this->sortColumn, array_keys($sortColumnMap)),
-        function ($query) {
-          $query->join('users', 'carts.user_id', '=', 'users.id')
-            ->select(
-              'carts.*',
-              'users.first_name as user_first_name',
-              'users.email as user_email'
-            );
-        },
-        function ($query) {
-          $query->with(['userDetails', 'productVariant']);
-        }
-      );
+      ->when($isUserSort, function ($query) {
+        $query->leftJoin('users', 'carts.user_id', '=', 'users.id')
+          ->select('carts.*');
+      });
 
     if ($this->userId) {
       $query->where('carts.user_id', $this->userId);
@@ -68,7 +79,7 @@ class WishlistTable extends BaseComponent
           });
         });
     }
-    return $query->orderBy($sortColumn, $this->sortDirection);
+    return $query->orderBy($sortColumn, $sortDirection);
   }
 
   public function exportToCSV($filtered = false)
@@ -79,7 +90,6 @@ class WishlistTable extends BaseComponent
   public function render()
   {
     $wishlists = $this->getQuery(true)->paginate($this->perPage);
-    $customers = Cart::where('is_saved_for_later', 1)->groupBy('user_id')->get();
     $serialNumber = ($wishlists->currentPage() - 1) * $wishlists->perPage() + 1;
     return view('livewire.order-manage.wishlist-table', ['wishlists' => $wishlists, 'serialNumber' => $serialNumber]);
   }

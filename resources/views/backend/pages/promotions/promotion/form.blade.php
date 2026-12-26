@@ -12,145 +12,122 @@
 
 @section('content')
   <x-breadcrumb :pageTitle="$pageTitle" :skipLevels="$promotion->id ? [1] : []" />
-  <x-form-card :formTitle="$cardHeader" :backRoute="route('admin.promotion')" :formId="'promotionForm'">
-    <div class="row">
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label class="form-label">Name</label>
-          <input class="form-control" type="text" name="name" id="name" pattern="[A-Za-z0-9]+"
-            value="{{ $promotion->name ?? '' }}">
-          <div id="name-error-container" class="invalid-feedback"></div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label class="form-label">Promotion Start From</label>
-          <input type="text" id="promotion_start_from" name="promotion_start_from" class="form-control"
-            value="{{ $promotion->promotion_start_from ?? '' }}" min="{{ now()->format('Y-m-d\TH:i') }}"
-            autocomplete="off" readonly>
-          {{-- <p></p> --}}
-          <div id="promotion_start_from-error-container" class="invalid-feedback"></div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label class="form-label">Promotion End To</label>
-          <input type="text" id="promotion_end_to" name="promotion_end_to" class="form-control"
-            value="{{ $promotion->promotion_end_to ?? '' }}" min="{{ now()->format('Y-m-d\TH:i') }}" autocomplete="off"
-            readonly>
-          <div id="promotion_end_to-error-container" class="invalid-feedback"></div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="mb-3 not-required">
-          <label class="form-label">Description</label>
-          <textarea class="form-control" name="description" id="description" placeholder="Enter Description"></textarea>
-          <div id="description-error-container">{{ $promotion->description ?? '' }}</div>
-        </div>
-      </div>
-
-
-      <div class="col-md-4">
-        <div class="mb-3">
-          <label class="form-label d-block">Promotion Mode</label>
-
-          <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="promotion_mode" id="promotion_mode_1" value="1"
-              {{ $promotion->promotion_mode == 1 || $promotion->promotion_mode == '' ? 'checked' : '' }}>
-            <label class="form-check-label" for="promotion_mode_1">Product Wise</label>
+  <div class="faq-form-page">
+    <x-form-card :formTitle="$cardHeader" :backRoute="route('admin.promotion')" :formId="'promotionForm'">
+      <div class="faq-form-grid">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="required">
+              <label for="name" class="form-label faq-field-label mb-1">Name</label>
+              <input class="form-control faq-field-control" type="text" name="name" id="name" pattern="[A-Za-z0-9]+"
+                placeholder="e.g. Summer Sale"
+                value="{{ $promotion->name ?? '' }}">
+              <div id="name-error-container" class="invalid-feedback"></div>
+            </div>
           </div>
 
-          {{-- <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="promotion_mode" id="promotion_mode_2" value="2"
-              {{ $promotion->promotion_mode == 2 ? 'checked' : '' }}>
-            <label class="form-check-label" for="promotion_mode_2">Category Wise</label>
-          </div> --}}
+          <div class="col-md-4">
+            <div class="required">
+              <label for="promotion_start_from" class="form-label faq-field-label mb-1">Promotion Start From</label>
+              <input type="text" id="promotion_start_from" name="promotion_start_from"
+                class="form-control faq-field-control"
+                placeholder="Select start date & time"
+                value="{{ $promotion->promotion_start_from ?? '' }}" min="{{ now()->format('Y-m-d\TH:i') }}"
+                autocomplete="off" readonly>
+              <div id="promotion_start_from-error-container" class="invalid-feedback"></div>
+            </div>
+          </div>
 
-          <div id="promotion_mode-error-container"></div>
+          <div class="col-md-4">
+            <div class="required">
+              <label for="promotion_end_to" class="form-label faq-field-label mb-1">Promotion End To</label>
+              <input type="text" id="promotion_end_to" name="promotion_end_to"
+                class="form-control faq-field-control"
+                placeholder="Select end date & time"
+                value="{{ $promotion->promotion_end_to ?? '' }}" min="{{ now()->format('Y-m-d\TH:i') }}" autocomplete="off"
+                readonly>
+              <div id="promotion_end_to-error-container" class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="col-md-12">
+            <div class="not-required">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <label for="description" class="form-label faq-field-label mb-0">Description</label>
+                <span class="faq-optional-tag">Optional</span>
+              </div>
+              <textarea class="form-control faq-field-control faq-textarea" name="description" id="description" rows="3" placeholder="Enter Description"></textarea>
+              <div id="description-error-container">{{ $promotion->description ?? '' }}</div>
+            </div>
+          </div>
+
+          <div class="col-md-12">
+            <div>
+              <label class="form-label faq-field-label d-block mb-1">Promotion Mode</label>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="promotion_mode" id="promotion_mode_1" value="1"
+                  {{ $promotion->promotion_mode == 1 || $promotion->promotion_mode == '' ? 'checked' : '' }}>
+                <label class="form-check-label" for="promotion_mode_1">Product Wise</label>
+              </div>
+              <div id="promotion_mode-error-container"></div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="required">
+              <label for="product_id" class="form-label faq-field-label mb-1">Product</label>
+              <select name="product_id" id="product_id" class="form-select select2 faq-field-control">
+                <option value=""></option>
+                @foreach ($products as $product)
+                  <option value="{{ Hashids::encode($product->id) }}"
+                    {{ $promotion->promotionDetail()?->first()?->product_id == $product->id ? 'selected' : '' }}>
+                    {{ $product->name }}</option>
+                @endforeach
+              </select>
+              <div id="product_id-error-container"></div>
+            </div>
+          </div>
+
+          <!-- Product Variant Dropdown (initially empty) -->
+          <div class="col-md-6">
+            <div class="required">
+              <label for="product_variant_id" class="form-label faq-field-label mb-1">Product Variant</label>
+              <select name="product_variant_id[]" id="product_variant_id" class="form-select select2 faq-field-control" multiple
+                style="min-height: 45px; max-height: 100px; overflow-y: auto;">
+                <option value="">Select a variant</option>
+              </select>
+              <div id="variant_id-error-container"></div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="required">
+              <label for="type" class="form-label faq-field-label mb-1">Type</label>
+              <select name="type" id="type" class="form-select select2 faq-field-control">
+                <option value="Flat"{{ $promotion->promotionDetail()?->first()?->type == 'Flat' ? 'selected' : '' }}>
+                  Flat</option>
+                <option
+                  value="Percentage"{{ $promotion->promotionDetail()?->first()?->type == 'Percentage' ? 'selected' : '' }}>
+                  Percentage
+                </option>
+              </select>
+              <div id="type-error-container"></div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="required">
+              <label for="discount_amount" class="form-label faq-field-label mb-1">Amount</label>
+              <input type="text" class="form-control faq-field-control only-numbers" name="discount_amount" id="discount_amount"
+                value="{{ $promotion->promotionDetail()?->first()?->discount_amount }}">
+              <div id="discount_amount-error-container" class="invalid-feedback"></div>
+              <small class="faq-field-hint d-block mt-1">Use a percentage for 'Percentage' type, or a fixed value for 'Flat' type.</small>
+            </div>
+          </div>
         </div>
       </div>
-
-
-      <div class="col-md-4">
-
-      </div>
-
-
-      <div class="col-md-4">
-
-      </div>
-
-      <div class="col-md-6">
-        <div class="mb-3 required">
-          <label for="title" class="form-label">Product</label>
-          <select name="product_id" id="product_id" class="form-select select2">
-            <option value=""></option>
-            @foreach ($products as $product)
-              <option value="{{ Hashids::encode($product->id) }}"
-                {{ $promotion->promotionDetail()?->first()?->product_id == $product->id ? 'selected' : '' }}>
-                {{ $product->name }}</option>
-            @endforeach
-          </select>
-          <div id="product_id-error-container"></div>
-        </div>
-      </div>
-
-      <!-- Product Variant Dropdown (initially empty) -->
-      <div class="col-md-6">
-        <div class="mb-3 required">
-          <label for="product_variant_id" class="form-label">Product Variant</label>
-          <select name="product_variant_id[]" id="product_variant_id" class="form-select select2" multiple
-            style="min-height: 45px; max-height: 100px; overflow-y: auto;">
-            <option value="">Select a variant</option>
-          </select>
-          <div id="variant_id-error-container"></div>
-        </div>
-      </div>
-
-      <div class="col-md-6">
-        <div class="mb-3 required">
-          <label class="form-label">Type</label>
-          <select name="type" id="type" class="form-select select2">
-            <option value="Flat"{{ $promotion->promotionDetail()?->first()?->type == 'Flat' ? 'selected' : '' }}>
-              Flat</option>
-            <option
-              value="Percentage"{{ $promotion->promotionDetail()?->first()?->type == 'Percentage' ? 'selected' : '' }}>
-              Percentage
-            </option>
-          </select>
-          <div id="type-error-container"></div>
-        </div>
-      </div>
-      <div class="col-md-6">
-        <div class="mb-3 required">
-          <label class="form-label">Amount</label>
-          <input type="text" class="form-control only-numbers" name="discount_amount" id="discount_amount"
-            value="{{ $promotion->promotionDetail()?->first()?->discount_amount }}">
-          <div id="discount_amount-error-container" class="invalid-feedback"></div>
-          <small class="form-text text-muted">Use a percentage for 'Percentage' type, or a fixed value for 'Flat'
-            type.</small>
-        </div>
-      </div>
-      {{-- <div class="col-md-6">
-        <div class="mb-3 required">
-          <label class="form-label">Valid From</label>
-          <input type="text" id="valid_from" name="valid_from" class="form-control"
-            value="{{ $promotion->promotionDetail()?->first()?->valid_from }}"
-            min="{{ now()->format('Y-m-d\TH:i') }}">
-          <div id="valid_from-error-container" class="invalid-feedback"></div>
-        </div>
-      </div>
-      <div class="col-md-6">
-        <div class="mb-3 required">
-          <label class="form-label">Valid To</label>
-          <input type="text" id="valid_to" name="valid_to" class="form-control"
-            value="{{ $promotion->promotionDetail()?->first()?->valid_to }}" min="{{ now()->format('Y-m-d\TH:i') }}">
-          <div id="valid_to-error-container" class="invalid-feedback"></div>
-        </div>
-      </div> --}}
-    </div>
-  </x-form-card>
+    </x-form-card>
+  </div>
 @endsection
 
 @push('component-styles')

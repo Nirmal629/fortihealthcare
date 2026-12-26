@@ -4,64 +4,80 @@
 @endsection
 @section('content')
   <x-breadcrumb :pageTitle="$pageTitle" :skipLevels="$attributeValue->id ? [1] : []" />
-  <x-form-card :formTitle="$cardHeader" :backRoute="route('admin.product-attribute-values')" :formId="'attributeValueForm'">
-    <div class="row">
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label for="title" class="form-label">Attribute</label>
-          <select name="parent_attribute" id="parent_attribute" class="form-select select2">
-            <option value=""></option>
-            @foreach ($attributes as $attribute)
-              <option value="{{ Hashids::encode($attribute->id) }}"
-                {{ $attributeValue->attribute_id == $attribute->id ? 'selected' : '' }}>{{ $attribute->name }}</option>
-            @endforeach
-          </select>
-          <div id="parent_attribute-error-container"></div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label for="title" class="form-label">Value</label>
-          <input type="text" name="value_name" id="value_name" class="form-control"
-            value="{{ $attributeValue->value ?? '' }}">
-          <div id="value_name-error-container"></div>
-        </div>
-      </div>
-      <div class="col-md-4" id="colorPickerContainer" style="display: none;">
-        <div class="mb-3 not-required">
-          <label for="colorPicker" class="form-label">Select Color</label>
-          <input type="color" id="colorPicker" name="colorPicker" class="form-control form-control-color"
-            value="{{ $attributeValue->value_details ?? '#ffffff' }}">
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="mb-3 not-required">
-          <label for="sequence" class="form-label">Extra Details</label>
-          <input type="text" name="extra_details" id="extra_details" class="form-control"
-            value="{{ $attributeValue->value_details ?? '' }}">
-          <div id="extra_details-error-container"></div>
-        </div>
-      </div>
+  <div class="faq-form-page">
+    <x-form-card :formTitle="$cardHeader" :backRoute="route('admin.product-attribute-values')" :formId="'attributeValueForm'">
+      <div class="faq-form-grid">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="required">
+              <label for="parent_attribute" class="form-label faq-field-label mb-1">Attribute</label>
+              <select name="parent_attribute" id="parent_attribute" class="form-select select2 faq-field-control">
+                <option value=""></option>
+                @foreach ($attributes as $attribute)
+                  <option value="{{ Hashids::encode($attribute->id) }}"
+                    {{ $attributeValue->attribute_id == $attribute->id ? 'selected' : '' }}>{{ $attribute->name }}</option>
+                @endforeach
+              </select>
+              <div id="parent_attribute-error-container"></div>
+            </div>
+          </div>
 
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label for="sequence" class="form-label">Sequence</label>
-          <input type="text" name="sequence" id="sequence" class="form-control only-integers"
-            value="{{ $attributeValue->sequence ?? 1 }}">
-          <div id="sequence-error-container"></div>
+          <div class="col-md-4">
+            <div class="required">
+              <label for="value_name" class="form-label faq-field-label mb-1">Value</label>
+              <input type="text" name="value_name" id="value_name" class="form-control faq-field-control"
+                placeholder="e.g. 100 ml"
+                value="{{ $attributeValue->value ?? '' }}">
+              <div id="value_name-error-container"></div>
+            </div>
+          </div>
+
+          <div class="col-md-4" id="colorPickerContainer" style="display: none;">
+            <div class="not-required">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <label for="colorPicker" class="form-label faq-field-label mb-0">Select Color</label>
+                <span class="faq-optional-tag">Optional</span>
+              </div>
+              <input type="color" id="colorPicker" name="colorPicker" class="form-control form-control-color faq-field-control"
+                value="{{ $attributeValue->value_details ?? '#ffffff' }}">
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="required">
+              <label for="sequence" class="form-label faq-field-label mb-1">Sequence</label>
+              <input type="text" name="sequence" id="sequence" class="form-control faq-field-control only-integers"
+                placeholder="e.g. 1"
+                value="{{ $attributeValue->sequence ?? 1 }}">
+              <div id="sequence-error-container"></div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="required">
+              <label for="div_status" class="form-label faq-field-label mb-1">Status </label>
+              <select name="status" id="div_status" class="form-select faq-field-control">
+                <option value="1" {{ $attributeValue->status === 1 ? 'selected' : '' }}>Active</option>
+                <option value="0" {{ $attributeValue->status === 0 ? 'selected' : '' }}>Inactive</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="not-required">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <label for="extra_details" class="form-label faq-field-label mb-0">Extra Details</label>
+                <span class="faq-optional-tag">Optional</span>
+              </div>
+              <textarea name="extra_details" id="extra_details" class="form-control faq-field-control faq-textarea" rows="3"
+                placeholder="e.g. #ffffff or short note">{{ $attributeValue->value_details ?? '' }}</textarea>
+              <div id="extra_details-error-container"></div>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label class="form-label">Status </label>
-          <select name="status" id="div_status" class="form-select">
-            <option value="1" {{ $attributeValue->status === 1 ? 'selected' : '' }}>Active</option>
-            <option value="0" {{ $attributeValue->status === 0 ? 'selected' : '' }}>Inactive</option>
-          </select>
-        </div>
-      </div>
-    </div>
-  </x-form-card>
+    </x-form-card>
+  </div>
   {{-- <!-- end row --> --}}
 @endsection
 @section('page-scripts')

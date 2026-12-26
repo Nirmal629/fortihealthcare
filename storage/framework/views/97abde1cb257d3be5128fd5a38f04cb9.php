@@ -8,6 +8,18 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
        (\$el.closest('{$scrollTo}') || document.querySelector('{$scrollTo}')).scrollIntoView()
     JS
     : '';
+
+$currentPage = (int) $paginator->currentPage();
+$lastPage = (int) $paginator->lastPage();
+$maxVisiblePages = 5;
+
+if ($lastPage <= $maxVisiblePages) {
+    $startPage = 1;
+    $endPage = $lastPage;
+} else {
+    $startPage = max(1, min($currentPage - 3, $lastPage - ($maxVisiblePages - 1)));
+    $endPage = min($lastPage, $startPage + ($maxVisiblePages - 1));
+}
 ?>
 
 <div>
@@ -35,24 +47,14 @@ $scrollIntoViewJsSnippet = ($scrollTo !== false)
             </li>
 
             
-            <!--[if BLOCK]><![endif]--><?php $__currentLoopData = $elements; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $element): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                
-                <!--[if BLOCK]><![endif]--><?php if(is_string($element)): ?>
-                    <li class="page-item disabled"><span class="page-link modern-page-link"><?php echo e($element); ?></span></li>
-                <?php endif; ?><!--[if ENDBLOCK]><![endif]-->
+            <!--[if BLOCK]><![endif]--><?php for($page = $startPage; $page <= $endPage; $page++): ?>
+              <li class="page-item <?php echo e($page == $currentPage ? 'active' : ''); ?>" wire:key="paginator-<?php echo e($paginator->getPageName()); ?>-page-<?php echo e($page); ?>">
+                <button type="button" class="page-link modern-page-link" wire:click="gotoPage(<?php echo e($page); ?>, '<?php echo e($paginator->getPageName()); ?>')" x-on:click="<?php echo e($scrollIntoViewJsSnippet); ?>">
+                  <?php echo e($page); ?>
 
-                
-                <!--[if BLOCK]><![endif]--><?php if(is_array($element)): ?>
-                    <!--[if BLOCK]><![endif]--><?php $__currentLoopData = $element; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $page => $url): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                        <li class="page-item <?php echo e($page == $paginator->currentPage() ? 'active' : ''); ?>">
-                          <button type="button" class="page-link modern-page-link" wire:click="gotoPage(<?php echo e($page); ?>, '<?php echo e($paginator->getPageName()); ?>')" x-on:click="<?php echo e($scrollIntoViewJsSnippet); ?>">
-                            <?php echo e($page); ?>
-
-                          </button>
-                        </li>
-                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><!--[if ENDBLOCK]><![endif]-->
-                <?php endif; ?><!--[if ENDBLOCK]><![endif]-->
-            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><!--[if ENDBLOCK]><![endif]-->
+                </button>
+              </li>
+            <?php endfor; ?><!--[if ENDBLOCK]><![endif]-->
 
             
             <li class="page-item <?php echo e($paginator->hasMorePages() ? '' : 'disabled'); ?>">

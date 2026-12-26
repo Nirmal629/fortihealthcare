@@ -6,111 +6,125 @@
 
 @section('content')
   <x-breadcrumb :pageTitle="$pageTitle" :skipLevels="$coupon['id'] ? [1] : []" />
-  <x-form-card :formTitle="$cardHeader" :backRoute="route('admin.coupons')" :formId="'couponForm'">
-    <div class="row">
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label class="form-label">Coupon Code</label>
-          <input class="form-control" type="text" name="code" id="code" pattern="[A-Za-z0-9]+"
-            value="{{ $coupon['code'] }}" placeholder="e.g. SUMMER20" {{ isset($coupon['code']) ? 'readonly' : '' }}
-            style="{{ isset($coupon['code']) ? 'background-color: var(--ct-tertiary-bg);' : '' }}">
-          <div id="code-error-container" class="invalid-feedback"></div>
-          <small class="form-text text-muted">Alphanumeric only, max 20 characters.</small>
-        </div>
-      </div>
+  <div class="faq-form-page">
+    <x-form-card :formTitle="$cardHeader" :backRoute="route('admin.coupons')" :formId="'couponForm'">
+      <div class="faq-form-grid">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="required">
+              <label for="code" class="form-label faq-field-label mb-1">Coupon Code</label>
+              <input class="form-control faq-field-control" type="text" name="code" id="code" pattern="[A-Za-z0-9]+"
+                value="{{ $coupon['code'] }}" placeholder="e.g. SUMMER20" {{ isset($coupon['code']) ? 'readonly' : '' }}
+                style="{{ isset($coupon['code']) ? 'background-color: var(--ct-tertiary-bg);' : '' }}">
+              <div id="code-error-container" class="invalid-feedback"></div>
+              <small class="faq-field-hint d-block mt-1">Alphanumeric only, max 20 characters.</small>
+            </div>
+          </div>
 
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label class="form-label">Type</label>
-          <select name="type" id="type" class="form-select select2">
-            <option value="Flat" {{ $coupon['type'] === 'Flat' ? 'selected' : '' }}>Flat</option>
-            <option value="Percentage" {{ $coupon['type'] === 'Percentage' || !$coupon['type'] ? 'selected' : '' }}>
-              Percentage
-            </option>
-          </select>
-        </div>
-      </div>
+          <div class="col-md-4">
+            <div class="required">
+              <label for="type" class="form-label faq-field-label mb-1">Type</label>
+              <select name="type" id="type" class="form-select select2 faq-field-control">
+                <option value="Flat" {{ $coupon['type'] === 'Flat' ? 'selected' : '' }}>Flat</option>
+                <option value="Percentage" {{ $coupon['type'] === 'Percentage' || !$coupon['type'] ? 'selected' : '' }}>
+                  Percentage
+                </option>
+              </select>
+            </div>
+          </div>
 
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label class="form-label">Discount Amount</label>
-          <input type="text" class="form-control only-numbers" name="discount_amount" id="discount_amount"
-            value="{{ $coupon['discount_amount'] }}"
-            placeholder="{{ $coupon['type'] === 'Flat' ? 'e.g. 100.00' : 'e.g. 20.00%' }}">
-          <div id="discount_amount-error-container" class="invalid-feedback"></div>
-          <small class="form-text text-muted">Use a percentage for 'Percentage' type, or a fixed value for 'Flat'
-            type.</small>
-        </div>
-      </div>
+          <div class="col-md-4">
+            <div class="required">
+              <label for="discount_amount" class="form-label faq-field-label mb-1">Discount Amount</label>
+              <input type="text" class="form-control faq-field-control only-numbers" name="discount_amount" id="discount_amount"
+                value="{{ $coupon['discount_amount'] }}"
+                placeholder="{{ $coupon['type'] === 'Flat' ? 'e.g. 100.00' : 'e.g. 20.00%' }}">
+              <div id="discount_amount-error-container" class="invalid-feedback"></div>
+              <small class="faq-field-hint d-block mt-1">Use a percentage for 'Percentage' type, or a fixed value for 'Flat' type.</small>
+            </div>
+          </div>
 
-      <div class="col-md-4">
-        <div class="mb-3 not-required">
-          <label class="form-label">Max Discount</label>
-          <input type="text" class="form-control only-numbers" name="max_discount" id="max_discount"
-            value="{{ $coupon['max_discount'] }}" placeholder="e.g. 50.00" disabled>
-          <small class="form-text text-muted">Only applicable for percentage discounts. Leave blank for no limit.</small>
-        </div>
-      </div>
+          <div class="col-md-4">
+            <div class="not-required">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <label for="max_discount" class="form-label faq-field-label mb-0">Max Discount</label>
+                <span class="faq-optional-tag">Optional</span>
+              </div>
+              <input type="text" class="form-control faq-field-control only-numbers" name="max_discount" id="max_discount"
+                value="{{ $coupon['max_discount'] }}" placeholder="e.g. 50.00" disabled>
+              <small class="faq-field-hint d-block mt-1">Only applicable for percentage discounts. Leave blank for no limit.</small>
+            </div>
+          </div>
 
-      <div class="col-md-4">
-        <div class="mb-3 not-required">
-          <label class="form-label">Min Order Value</label>
-          <input type="text" min="0" class="form-control only-numbers" name="min_order_value"
-            id="min_order_value" value="{{ $coupon['min_order_value'] }}" placeholder="e.g. 100.00">
-          <small class="form-text text-muted">Minimum order amount to apply coupon. Leave blank for no minimum.</small>
-        </div>
-      </div>
+          <div class="col-md-4">
+            <div class="not-required">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <label for="min_order_value" class="form-label faq-field-label mb-0">Min Order Value</label>
+                <span class="faq-optional-tag">Optional</span>
+              </div>
+              <input type="text" min="0" class="form-control faq-field-control only-numbers" name="min_order_value"
+                id="min_order_value" value="{{ $coupon['min_order_value'] }}" placeholder="e.g. 100.00">
+              <small class="faq-field-hint d-block mt-1">Minimum order amount to apply coupon. Leave blank for no minimum.</small>
+            </div>
+          </div>
 
-      <div class="col-md-4">
-        <div class="mb-3 not-required">
-          <label class="form-label">Max Uses</label>
-          <input type="text" min="1" class="form-control only-numbers" name="max_uses" id="max_uses"
-            value="{{ $coupon['max_uses'] }}" placeholder="e.g. 100">
-          <small class="form-text text-muted">Maximum total uses for this coupon. Leave blank for unlimited uses.</small>
-        </div>
-      </div>
+          <div class="col-md-4">
+            <div class="not-required">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <label for="max_uses" class="form-label faq-field-label mb-0">Max Uses</label>
+                <span class="faq-optional-tag">Optional</span>
+              </div>
+              <input type="text" min="1" class="form-control faq-field-control only-numbers" name="max_uses" id="max_uses"
+                value="{{ $coupon['max_uses'] }}" placeholder="e.g. 100">
+              <small class="faq-field-hint d-block mt-1">Maximum total uses for this coupon. Leave blank for unlimited uses.</small>
+            </div>
+          </div>
 
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label class="form-label">Per User Limit</label>
-          <input type="text" min="1" class="form-control only-numbers" name="per_user_limit" id="per_user_limit"
-            value="{{ $coupon['per_user_limit'] ?? 1 }}" placeholder="e.g. 1">
-          <small class="form-text text-muted">How many times a single user can use this coupon.</small>
-        </div>
-      </div>
+          <div class="col-md-4">
+            <div class="required">
+              <label for="per_user_limit" class="form-label faq-field-label mb-1">Per User Limit</label>
+              <input type="text" min="1" class="form-control faq-field-control only-numbers" name="per_user_limit" id="per_user_limit"
+                value="{{ $coupon['per_user_limit'] ?? 1 }}" placeholder="e.g. 1">
+              <small class="faq-field-hint d-block mt-1">How many times a single user can use this coupon.</small>
+            </div>
+          </div>
 
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label class="form-label">Valid From</label>
-          <input type="text" class="form-control datepicker" name="valid_from" id="valid_from"
-            value="{{ $coupon['valid_from'] ? $coupon['valid_from'] : '' }}" autocomplete="new-date">
-          <div id="valid_from-error-container" class="invalid-feedback"></div>
-          <small class="form-text text-muted">Coupon start date</small>
-        </div>
-      </div>
+          <div class="col-md-4">
+            <div class="required">
+              <label for="valid_from" class="form-label faq-field-label mb-1">Valid From</label>
+              <input type="text" class="form-control faq-field-control datepicker" name="valid_from" id="valid_from"
+                placeholder="dd/mm/yyyy"
+                value="{{ $coupon['valid_from'] ? $coupon['valid_from'] : '' }}" autocomplete="new-date">
+              <div id="valid_from-error-container" class="invalid-feedback"></div>
+              <small class="faq-field-hint d-block mt-1">Coupon start date</small>
+            </div>
+          </div>
 
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label class="form-label">Valid To</label>
-          <input type="text" class="form-control datepicker" name="valid_to" id="valid_to"
-            value="{{ $coupon['valid_to'] ? $coupon['valid_to'] : '' }}" autocomplete="new-date">
-          <div id="valid_to-error-container" class="invalid-feedback"></div>
-          <small class="form-text text-muted">Coupon end date</small>
-        </div>
-      </div>
+          <div class="col-md-4">
+            <div class="required">
+              <label for="valid_to" class="form-label faq-field-label mb-1">Valid To</label>
+              <input type="text" class="form-control faq-field-control datepicker" name="valid_to" id="valid_to"
+                placeholder="dd/mm/yyyy"
+                value="{{ $coupon['valid_to'] ? $coupon['valid_to'] : '' }}" autocomplete="new-date">
+              <div id="valid_to-error-container" class="invalid-feedback"></div>
+              <small class="faq-field-hint d-block mt-1">Coupon end date</small>
+            </div>
+          </div>
 
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label class="form-label">Status</label>
-          <select name="is_active" id="is_active" class="form-select select2">
-            <option value="1" {{ $coupon['is_active'] == 1 || !isset($coupon['is_active']) ? 'selected' : '' }}>
-              Active</option>
-            <option value="0" {{ $coupon['is_active'] === 0 ? 'selected' : '' }}>Inactive</option>
-          </select>
+          <div class="col-md-4">
+            <div class="required">
+              <label for="is_active" class="form-label faq-field-label mb-1">Status</label>
+              <select name="is_active" id="is_active" class="form-select select2 faq-field-control">
+                <option value="1" {{ $coupon['is_active'] == 1 || !isset($coupon['is_active']) ? 'selected' : '' }}>
+                  Active</option>
+                <option value="0" {{ $coupon['is_active'] === 0 ? 'selected' : '' }}>Inactive</option>
+              </select>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </x-form-card>
+    </x-form-card>
+  </div>
 @endsection
 
 @push('component-styles')

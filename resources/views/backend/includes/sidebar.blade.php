@@ -118,6 +118,7 @@
 
   <div class="clearfix"></div>
 </div>
+<div class="mobile-sidebar-backdrop" id="mobile-sidebar-backdrop" aria-hidden="true"></div>
 <!-- ========== Left Sidebar End ========== -->
 
 @push('component-scripts')
@@ -125,19 +126,38 @@
     (function() {
       "use strict";
 
-      // 1. Monkey-patch Hyper's ThemeCustomizer to strictly respect manual toggle and prevent auto-revert
+      // 1. Monkey-patch Hyper's ThemeCustomizer to strictly respect manual toggle and prevent hidden sidebar states
+      function sanitizeDesktopSize(size) {
+        if (!size || size === "full" || size === "fullscreen") {
+          return "default";
+        }
+        return size;
+      }
+
+      function closeMobileDrawer() {
+        document.documentElement.classList.remove("sidebar-enable");
+        if (document.body) {
+          document.body.classList.remove("sidebar-enable");
+        }
+      }
+
       function patchHyperThemeCustomizer() {
         try {
           if (window.ThemeCustomizer && window.ThemeCustomizer.prototype) {
             if (!window.ThemeCustomizer.prototype._origAdjustLayout) {
               window.ThemeCustomizer.prototype._origAdjustLayout = window.ThemeCustomizer.prototype._adjustLayout;
               window.ThemeCustomizer.prototype._adjustLayout = function() {
-                if (window.innerWidth <= 767.98) {
-                  this.changeLeftbarSize("full", false);
+                if (window.innerWidth <= 991.98) {
+                  this.changeLeftbarSize("default", false);
                   return;
                 }
-                var userSize = sessionStorage.getItem("__DASH_SIDENAV_SIZE__") || document.documentElement.getAttribute("data-sidenav-size") || "default";
-                this.config.sidenav.size = userSize;
+                closeMobileDrawer();
+                var storedSize = sessionStorage.getItem("__DASH_SIDENAV_SIZE__");
+                var currentAttr = document.documentElement.getAttribute("data-sidenav-size");
+                var userSize = sanitizeDesktopSize(storedSize || currentAttr || "default");
+                if (this.config && this.config.sidenav) {
+                  this.config.sidenav.size = userSize;
+                }
                 this.changeLeftbarSize(userSize, true);
               };
             }
@@ -146,6 +166,9 @@
               window.ThemeCustomizer.prototype._origChangeLeftbarSize = window.ThemeCustomizer.prototype.changeLeftbarSize;
               window.ThemeCustomizer.prototype.changeLeftbarSize = function(size, persist) {
                 window.__themeCustomizerInstance = this;
+                if (window.innerWidth > 991.98 && (size === "full" || size === "fullscreen")) {
+                  arguments[0] = "default";
+                }
                 return window.ThemeCustomizer.prototype._origChangeLeftbarSize.apply(this, arguments);
               };
             }
@@ -154,6 +177,19 @@
       }
 
       patchHyperThemeCustomizer();
+
+      // Immediately ensure desktop doesn't stay stuck in hidden "full" / "fullscreen" state
+      (function ensureVisibleInitialSidebar() {
+        var initial = document.documentElement.getAttribute("data-sidenav-size");
+        if (window.innerWidth > 991.98 && (initial === "full" || initial === "fullscreen" || !initial)) {
+          var saved = null;
+          try {
+            saved = sessionStorage.getItem("__DASH_SIDENAV_SIZE__");
+          } catch (e) {}
+          document.documentElement.setAttribute("data-sidenav-size", sanitizeDesktopSize(saved));
+          closeMobileDrawer();
+        }
+      })();
 
       function getSidenavSize() {
         return document.documentElement.getAttribute("data-sidenav-size") || "default";
@@ -230,9 +266,18 @@
         var flyout = document.getElementById("sidebar-condensed-flyout");
         if (flyout) flyout.style.display = "none";
 
-        // Mobile viewport handling
-        if (window.innerWidth <= 767.98) {
-          document.documentElement.classList.toggle("sidebar-enable");
+        // Mobile & tablet viewport handling (matches @media max-width: 991.98px drawer)
+        if (window.innerWidth <= 991.98) {
+          var isOpen = document.documentElement.classList.contains("sidebar-enable") ||
+            (document.body && document.body.classList.contains("sidebar-enable"));
+          if (isOpen) {
+            closeMobileDrawer();
+          } else {
+            document.documentElement.classList.add("sidebar-enable");
+            if (document.body) {
+              document.body.classList.add("sidebar-enable");
+            }
+          }
           return;
         }
 
@@ -243,11 +288,35 @@
 
       // Capture phase delegation guarantees click is handled even if bubbling is stopped
       document.addEventListener("click", function(e) {
-        var btn = e.target.closest("#sidebar-toggle-btn, .sidebar-collapse-toggle, .sidebar-toggle-btn");
+        if (e.target.closest("#mobile-sidebar-backdrop")) {
+          closeMobileDrawer();
+          return;
+        }
+        var btn = e.target.closest("#sidebar-toggle-btn, #mobile-sidebar-toggle-btn, .mobile-sidebar-toggle-btn, .sidebar-collapse-toggle, .sidebar-toggle-btn");
         if (btn) {
           toggleSidebar(e);
         }
       }, true);
+
+      document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape" && window.innerWidth <= 991.98) {
+          closeMobileDrawer();
+        }
+      });
+
+      window.addEventListener("resize", function() {
+        if (window.innerWidth > 991.98) {
+          closeMobileDrawer();
+          var cur = getSidenavSize();
+          if (cur === "full" || cur === "fullscreen") {
+            var saved = null;
+            try {
+              saved = sessionStorage.getItem("__DASH_SIDENAV_SIZE__");
+            } catch (e) {}
+            setSidenavSize(sanitizeDesktopSize(saved));
+          }
+        }
+      });
 
       document.addEventListener("DOMContentLoaded", function() {
         patchHyperThemeCustomizer();

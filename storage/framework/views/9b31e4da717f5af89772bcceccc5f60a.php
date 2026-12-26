@@ -17,7 +17,7 @@
           <?php echo e($slot); ?>
 
           <?php if(request()->segment(3) !== 'new-store-setup'): ?>
-          <div class="row mt-4 pt-3 border-top">
+          <div class="row mt-4 pt-3 ">
             <div class="col-md-12">
               <div class="d-flex justify-content-between align-items-center">
                 <a href="<?php echo e($backRoute); ?>" title="Back" class="modern-btn-outline">

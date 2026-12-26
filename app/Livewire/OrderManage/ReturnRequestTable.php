@@ -27,7 +27,15 @@ class ReturnRequestTable extends BaseComponent
 
   public function getQuery($filtered = false)
   {
-    $query = OrderReturn::with('order', 'user')->orderBy($this->sortColumn, $this->sortDirection);
+    $allowedSorts = ['requested_at', 'type', 'order_id', 'user_id', 'status', 'reviewed_by', 'created_at', 'updated_at'];
+    $sortColumn = $this->sortColumn === 'reviewd_by' ? 'reviewed_by' : $this->sortColumn;
+    if (!in_array($sortColumn, $allowedSorts, true)) {
+      $sortColumn = 'requested_at';
+    }
+    $sortDirection = strtoupper((string) $this->sortDirection) === 'ASC' ? 'ASC' : 'DESC';
+
+    $query = OrderReturn::with(['order:id,order_number', 'user:id,email'])
+      ->orderBy($sortColumn, $sortDirection);
 
     if ($filtered) {
       $query->search($this->search)

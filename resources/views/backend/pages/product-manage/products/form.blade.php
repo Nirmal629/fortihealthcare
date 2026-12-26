@@ -14,56 +14,55 @@
 @endsection
 @section('content')
   <x-breadcrumb :pageTitle="$pageTitle" :skipLevels="$product->id ? [1] : []" />
-  <div class="row ">
-    <div class="col-xl-12 col-lg-12">
-      <div class="card card-h-100">
-        <div class="d-flex card-header justify-content-between align-items-center">
-          <h4 class="header-title">{{ $cardHeader }}</h4>
-        </div>
-        <input type="hidden" name="p_id" id="p_id" value="{{ Hashids::encode($product->id) ?? '' }}">
-        <div class="card-body pt-3">
-          <ul class="nav nav-tabs nav-bordered mb-4">
-            <li class="nav-item">
-              <a href="#page1" data-bs-toggle="tab" aria-expanded="false" class="nav-link rounded-0 px-2 active"
-                id="page1-tab">
-                <i class="mdi mdi-home-variant d-md-none d-block"></i>
-                <span class="d-none d-md-block">Basic Details</span>
-              </a>
-            </li>
-            <li class="nav-item">
-              <a href="#page2" data-bs-toggle="tab" aria-expanded="true" class="nav-link rounded-0 px-2 disabled"
-                id="page2-tab">
-                <i class="mdi mdi-account-circle d-md-none d-block"></i>
-                <span class="d-none d-md-block">Product Variants</span>
-              </a>
-            </li>
-            <li class="nav-item">
-              <a href="#page3" data-bs-toggle="tab" aria-expanded="false" class="nav-link rounded-0 px-2 disabled"
-                id="page3-tab">
-                <i class="mdi mdi-settings-outline d-md-none d-block"></i>
-                <span class="d-none d-md-block">Pricing & Media</span>
-              </a>
-            </li>
-          </ul>
-          <div class="tab-content">
-            <div class="tab-pane show active" id="page1">
-              @include('backend.pages.product-manage.products.partials.product-page')
-            </div>
-            <div class="tab-pane " id="page2">
-              @include('backend.pages.product-manage.products.partials.product-variants')
-            </div>
-            <div class="tab-pane " id="page3">
-              @include('backend.pages.product-manage.products.partials.variant-price-image', ['filter' => false])
-              <div class="d-flex mt-4 justify-content-between align-items-center">
-                {{-- <div class="back-btn"><a href="javascript:void(0)" onclick="gotoPreviousTab(2)" title="Back"
-                    class="d-flex justify-content-start align-items-center font-16"><i
-                      class="uil-angle-left font-18 me-1"></i>Back</a>
-                </div> --}}
-                <a href="{{ route('admin.products') }}" class="btn btn-primary gap-2"> Submit </a>
+  <div class="product-form-page">
+    <div class="row ">
+      <div class="col-xl-12 col-lg-12">
+        <div class="card modern-layout-card card-h-100">
+          <div class="card-header product-tabs-header">
+            <ul class="nav nav-tabs nav-bordered product-header-tabs">
+              <li class="nav-item">
+                <a href="#page1" data-bs-toggle="tab" aria-expanded="false" class="nav-link active"
+                  id="page1-tab">
+                  <i class="ri-file-list-3-line me-1"></i>
+                  <span>Basic Details</span>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="#page2" data-bs-toggle="tab" aria-expanded="true" class="nav-link disabled"
+                  id="page2-tab">
+                  <i class="ri-stack-line me-1"></i>
+                  <span>Product Variants</span>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="#page3" data-bs-toggle="tab" aria-expanded="false" class="nav-link disabled"
+                  id="page3-tab">
+                  <i class="ri-price-tag-3-line me-1"></i>
+                  <span>Pricing & Media</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <input type="hidden" name="p_id" id="p_id" value="{{ Hashids::encode($product->id) ?? '' }}">
+          <div class="card-body">
+            <div class="tab-content">
+              <div class="tab-pane show active" id="page1">
+                @include('backend.pages.product-manage.products.partials.product-page')
+              </div>
+              <div class="tab-pane " id="page2">
+                @include('backend.pages.product-manage.products.partials.product-variants')
+              </div>
+              <div class="tab-pane " id="page3">
+                @include('backend.pages.product-manage.products.partials.variant-price-image', ['filter' => false])
+                <div class="product-form-footer justify-content-end">
+                  <a href="{{ route('admin.products') }}" class="modern-btn-primary">
+                    <i class="ri-check-line"></i> Submit
+                  </a>
+                </div>
               </div>
             </div>
-          </div>
 
+          </div>
         </div>
       </div>
     </div>

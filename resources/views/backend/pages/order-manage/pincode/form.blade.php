@@ -1,26 +1,34 @@
 @extends('backend.layouts.app')
 @section('content')
   <x-breadcrumb :pageTitle="$pageTitle" :skipLevels="$pinCode->id ? [1] : []" />
-  <x-form-card :formTitle="$cardHeader" :backRoute="route('admin.pincode')" :formId="'pinCodeForm'">
-    <div class="row">
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label for="title" class="form-label">Pincode  </label>
-          <input type="text" name="code" id="code" class="form-control "
-            value="{{ $pinCode->code ?? '' }}" >
+  <div class="faq-form-page">
+    <x-form-card :formTitle="$cardHeader" :backRoute="route('admin.pincode')" :formId="'pinCodeForm'">
+      <div class="faq-form-grid">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="required">
+              <label for="code" class="form-label faq-field-label mb-1">Pincode</label>
+              <input type="text" name="code" id="code" class="form-control faq-field-control"
+                placeholder="e.g. 700001"
+                value="{{ $pinCode->code ?? '' }}">
+              <div id="code-error-container"></div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="required">
+              <label for="estimate_days" class="form-label faq-field-label mb-1">Estimate Days</label>
+              <input type="text" name="estimate_days" id="estimate_days"
+                class="form-control faq-field-control only-alphabet-numbers-symbols"
+                placeholder="e.g. 3-5 Days"
+                value="{{ $pinCode->estimate_days ?? '' }}">
+              <div id="estimate_days-error-container"></div>
+            </div>
+          </div>
         </div>
       </div>
-
-      <div class="col-md-4">
-        <div class="mb-3 required">
-          <label for="sequence" class="form-label">Estimate Days</label>
-          <input type="text" name="estimate_days" id="estimate_days" class="form-control only-alphabet-numbers-symbols"
-            value="{{ $pinCode->estimate_days ?? '' }}">
-        </div>
-      </div>
-
-    </div>
-  </x-form-card>
+    </x-form-card>
+  </div>
 @endsection
 @section('page-scripts')
   <script src="{{ asset('/public/backend/assetss/js/jquery.validate.min.js') }}"></script>

@@ -4,9 +4,11 @@
 @endsection
 @section('content')
   <x-breadcrumb :pageTitle="$pageTitle" :skipLevels=[] />
-  <x-list-card :cardHeader="$cardHeader" :baseRoute="'admin.orders'">
-    <livewire:order-manage.orders-table />
-  </x-list-card>
+  <div class="dashboard-order-summary modules-list-page">
+    <x-list-card :cardHeader="$cardHeader" :baseRoute="'admin.orders'" :addBtnShow="false" :exportBtnShow="false" :headerShow="false">
+      <livewire:order-manage.orders-table />
+    </x-list-card>
+  </div>
 
   {{-- Chatbot UI --}}
   {{-- <div class="card mt-4">
@@ -21,34 +23,4 @@
   </div> --}}
 @endsection
 @section('page-scripts')
-  <script>
-    $(document).ready(function() {
-      $('#addBtn').attr('style', 'display: none !important');
-      // Chatbot send message
-      // $('#send-btn').on('click', function() {
-      //   let msg = $('#chat-input').val();
-      //   if (!msg) return;
-
-      //   let messages = $('#messages');
-      //   messages.append(`<div><b>You:</b> ${msg}</div>`);
-
-      //   fetch("{{ route('admin.chatbot-ask') }}", {
-      //       method: "POST",
-      //       headers: {
-      //         "Content-Type": "application/json",
-      //         "X-CSRF-TOKEN": "{{ csrf_token() }}"
-      //       },
-      //       body: JSON.stringify({
-      //         message: msg
-      //       })
-      //     })
-      //     .then(res => res.json())
-      //     .then(data => {
-      //       messages.append(`<div><b>Bot:</b> ${data.reply}</div>`);
-      //       $('#chat-input').val("");
-      //       $('#chat-box').scrollTop(messages[0].scrollHeight);
-      //     });
-      // });
-    });
-  </script>
 @endsection

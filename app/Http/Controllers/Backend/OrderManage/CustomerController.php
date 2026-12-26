@@ -51,11 +51,15 @@ class CustomerController extends Controller
     //New User Send Mail
     $email = $request->customeremail;
     $params = [
-      'name' => $request->firstname . ' ' . $request->lastname,
+      'name' => trim($request->firstname . ' ' . ($request->lastname ?? '')),
       'password' => $newPassword
     ];
 
-    app('SendEmailService')->WelcomeMail($email, $params);
+    try {
+      app('SendEmailService')->WelcomeMail($email, $params);
+    } catch (\Throwable $e) {
+      \Illuminate\Support\Facades\Log::warning('Customer welcome mail failed: ' . $e->getMessage());
+    }
 
     return response()->json(['success' => true, 'message' => __('response.success.create', ['item' => 'Customer'])]);
   }

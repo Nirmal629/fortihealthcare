@@ -11,6 +11,8 @@ class TopCustomerByRevenueTable extends BaseComponent
 
   public $filename = 'top-customers-by-revenue';
   public $isDashboard = false;
+  public $minAmount = '';
+  public $minOrders = '';
 
   public function mount($isDashboard = false)
   {
@@ -45,10 +47,87 @@ class TopCustomerByRevenueTable extends BaseComponent
         $q->whereRaw("TRIM(CONCAT(COALESCE(users.first_name, ''), ' ', COALESCE(users.middle_name, ''), ' ', COALESCE(users.last_name, ''))) LIKE ?", '%' . $this->search . '%');
       })->when($this->startDate && $this->endDate, function ($q) {
         $q->whereBetween('orders.created_at', [$this->startDate, $this->endDate]);
+      })->when($this->minAmount !== '' && $this->minAmount !== null && is_numeric($this->minAmount), function ($q) {
+        $q->havingRaw('SUM(net_total) >= ?', [(float) $this->minAmount]);
+      })->when($this->minOrders !== '' && $this->minOrders !== null && is_numeric($this->minOrders), function ($q) {
+        $q->havingRaw('COUNT(*) >= ?', [(int) $this->minOrders]);
       });
     }
 
     return $query;
+  }
+
+  public function applyModalFilters($search = '', $start = null, $end = null, $minAmount = '', $minOrders = '', $sortBy = 'total_order_amount:DESC')
+  {
+    $this->search = trim((string) $search);
+    $this->startDate = $start ?: null;
+    $this->endDate = $end ?: null;
+    $this->minAmount = ($minAmount !== '' && $minAmount !== null && is_numeric($minAmount)) ? (string) $minAmount : '';
+    $this->minOrders = ($minOrders !== '' && $minOrders !== null && is_numeric($minOrders)) ? (string) ((int) $minOrders) : '';
+
+    $allowedSorts = [
+      'total_order_amount:DESC' => ['total_order_amount', 'DESC'],
+      'total_order_amount:ASC'  => ['total_order_amount', 'ASC'],
+      'order_count:DESC'        => ['order_count', 'DESC'],
+      'order_count:ASC'         => ['order_count', 'ASC'],
+      'user_name:ASC'           => ['user_name', 'ASC'],
+      'user_name:DESC'          => ['user_name', 'DESC'],
+    ];
+    if (isset($allowedSorts[$sortBy])) {
+      [$this->sortColumn, $this->sortDirection] = $allowedSorts[$sortBy];
+    }
+
+    $this->resetPage();
+  }
+
+  public function clearSearchFilter()
+  {
+    $this->search = '';
+    $this->resetPage();
+  }
+
+  public function clearDateFilter()
+  {
+    $this->startDate = null;
+    $this->endDate = null;
+    $this->resetPage();
+  }
+
+  public function clearMinAmountFilter()
+  {
+    $this->minAmount = '';
+    $this->resetPage();
+  }
+
+  public function clearMinOrdersFilter()
+  {
+    $this->minOrders = '';
+    $this->resetPage();
+  }
+
+  public function clearSortFilter()
+  {
+    $this->sortColumn = 'total_order_amount';
+    $this->sortDirection = 'DESC';
+    $this->resetPage();
+  }
+
+  public function clearAllFilters()
+  {
+    $this->search = '';
+    $this->startDate = null;
+    $this->endDate = null;
+    $this->minAmount = '';
+    $this->minOrders = '';
+    $this->sortColumn = 'total_order_amount';
+    $this->sortDirection = 'DESC';
+    $this->resetPage();
+  }
+
+  public function updateDateRange($start = null, $end = null)
+  {
+    parent::updateDateRange($start, $end);
+    $this->resetPage();
   }
 
   public function exportToCSV($filtered = false)

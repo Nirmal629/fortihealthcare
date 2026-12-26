@@ -20,25 +20,33 @@
 
     @include('backend.includes.users', ['filter' => false, 'link' => true])
 
-    <div class="row dashboard-pair-row">
-      <div class="col-xl-6 col-lg-6">
-        @include('backend.includes.sale-status', ['filter' => false, 'link' => true])
-      </div>
-      <div class="col-xl-6 col-lg-6">
-        @include('backend.includes.top-selling-product', ['filter' => false, 'link' => true])
+    <div class="row">
+      <div class="col-xl-12 col-lg-12">
+        @include('backend.includes.sale-status', ['filter' => true, 'link' => true])
       </div>
     </div>
     <!-- end row -->
 
-    <div class="row dashboard-pair-row">
-      <div class="col-xl-6 col-lg-6">
+    <div class="row">
+      <div class="col-xl-12 col-lg-12">
+        @include('backend.includes.top-selling-product', ['filter' => true, 'link' => true])
+      </div>
+    </div>
+    <!-- end row -->
+
+    <div class="row">
+      <div class="col-xl-12 col-lg-12">
         {{-- @include('backend.includes.customer-growth') --}}
         @include('backend.includes.customer-analytics.new-vs-returning-customers', [
-            'filter'    => false,
+            'filter'    => true,
             'link'      => true,
-            'zoomInOut' => false
+            'zoomInOut' => true
         ])
       </div>
+    </div>
+    <!-- end row -->
+
+    <div class="row">
       @include('backend.includes.inventory')
     </div>
     <!-- end row -->
@@ -48,11 +56,15 @@
     </div>
     <!-- end row -->
 
-    <div class="row dashboard-pair-row">
-      <div class="col-xl-6 col-lg-6">
-        @include('backend.includes.deals-overview', ['width' => 100])
+    <div class="row">
+      <div class="col-xl-12 col-lg-12">
+        @include('backend.includes.deals-overview', ['filter' => true, 'link' => true])
       </div>
-      <div class="col-xl-6 col-lg-6">
+    </div>
+    <!-- end row -->
+
+    <div class="row">
+      <div class="col-xl-12 col-lg-12">
         @include('backend.includes.inventory-overview', ['width' => 100])
       </div>
     </div>

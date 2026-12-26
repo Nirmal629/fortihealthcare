@@ -4,82 +4,156 @@
 @endsection
 @section('content')
   <x-breadcrumb :pageTitle="$pageTitle" :skipLevels=[] />
-  <x-basic-card :cardHeader="$cardHeader">
-    <div class="row g-4">
-      <div class="col-lg-4 col-md-12">
-        <form class="mb-4" id="menu-add">
-          <h3 class="text-xl font-semibold mb-3">Add Menu</h3>
-          <div class="row mb-3">
-            <div class="col-6">
-              <div class="form-check form-check-inline">
+  <div class="menu-builder-page">
+    <x-basic-card :cardHeader="$cardHeader">
+      <div class="row g-3">
+        <div class="col-lg-4 col-md-12">
+          {{-- Add Menu Item Panel --}}
+          <form class="menu-builder-panel mb-0" id="menu-add">
+            <div class="menu-panel-header">
+              <span class="menu-panel-icon"><i class="ri-menu-add-line"></i></span>
+              <div>
+                <h5 class="menu-panel-title mb-0">Add Menu Item</h5>
+                <p class="menu-panel-subtitle mb-0">Create a custom link or pick a category</p>
+              </div>
+            </div>
+
+            <div class="menu-source-switch mb-3" role="radiogroup" aria-label="Menu item source">
+              <div class="menu-source-option">
                 <input class="form-check-input" type="radio" name="radioDefault" id="radioCustom" checked>
-                <label class="form-check-label" for="radioCustom">
-                  Custom
+                <label class="menu-source-label" for="radioCustom">
+                  <i class="ri-links-line"></i>
+                  <span>Custom Link</span>
                 </label>
+              </div>
+              <div class="menu-source-option">
+                <input class="form-check-input" type="radio" name="radioDefault" id="radioCategory">
+                <label class="menu-source-label" for="radioCategory">
+                  <i class="ri-folder-3-line"></i>
+                  <span>Category</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="addCustomContainer">
+              <div class="mb-3 required">
+                <label for="addInputName" class="form-label banner-field-label">Name</label>
+                <input type="text" class="form-control banner-field-control" id="addInputName" placeholder="e.g. Healthcare Devices">
+              </div>
+              <div class="mb-3 required">
+                <label for="addInputSlug" class="form-label banner-field-label">Link / Slug</label>
+                <input type="text" class="form-control banner-field-control" id="addInputSlug" placeholder="e.g. healthcare-devices">
+              </div>
+            </div>
+
+            <div class="mb-3" id="addCategoryContainer" style="display: none;">
+              <label for="parent_category" class="form-label banner-field-label">Select Category</label>
+              <select name="parent_category" id="parent_category" class="form-select banner-field-control select2">
+                <option value="">Choose a category...</option>
+                {!! renderCategoryOptions($categories, 0) !!}
+              </select>
+              <div id="parent_id-error-container"></div>
+            </div>
+
+            <button type="submit" class="btn menu-primary-btn w-100">
+              <i class="ri-add-line"></i>
+              <span>Add Item</span>
+            </button>
+          </form>
+
+          {{-- Edit Menu Item Panel --}}
+          <form class="menu-builder-panel menu-editor-panel mb-0" id="menu-editor" style="display: none;">
+            <div class="menu-panel-header">
+              <span class="menu-panel-icon menu-panel-icon-edit"><i class="ri-edit-box-line"></i></span>
+              <div class="min-w-0">
+                <h5 class="menu-panel-title mb-0 text-truncate">
+                  Editing: <span id="currentEditName" class="text-primary"></span>
+                </h5>
+                <p class="menu-panel-subtitle mb-0">Update the label or destination link below</p>
+              </div>
+            </div>
+
+            <div class="mb-3 required">
+              <label for="editInputName" class="form-label banner-field-label">Name</label>
+              <input type="text" class="form-control banner-field-control" id="editInputName" placeholder="Item name" required>
+            </div>
+            <div class="mb-3 required">
+              <label for="editInputSlug" class="form-label banner-field-label">Link / Slug</label>
+              <input type="text" class="form-control banner-field-control" id="editInputSlug" placeholder="item-link">
+            </div>
+
+            <div class="d-flex align-items-center justify-content-end gap-2 pt-2 border-top">
+              <button type="button" class="btn menu-outline-btn" id="cancelEdit">Cancel</button>
+              <button type="submit" class="btn menu-primary-btn">
+                <i class="ri-check-line"></i>
+                <span>Save Item</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="col-lg-8 col-md-12">
+          <div class="menu-builder-panel menu-tree-panel">
+            <div class="menu-tree-header">
+              <div class="menu-panel-header border-0 pb-0 mb-0">
+                <span class="menu-panel-icon"><i class="ri-node-tree"></i></span>
+                <div>
+                  <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h5 class="menu-panel-title mb-0">Menu Structure</h5>
+                    <span class="menu-count-badge" id="menuTopLevelCount">0 / 7 top-level</span>
+                  </div>
+                  <p class="menu-panel-subtitle mb-0">Drag items to reorder or nest up to 3 levels deep</p>
+                </div>
               </div>
 
-            </div>
-            <div class="col-6">
-              <div class="form-check form-check-inline">
-                <input class="form-check-input" type="radio" name="radioDefault" id="radioCategory">
-                <label class="form-check-label" for="radioCategory">
-                  Category
-                </label>
+              <div class="menu-tree-tools">
+                <button type="button" class="btn menu-outline-btn menu-tool-btn" id="expandAllMenuBtn" title="Expand all levels">
+                  <i class="ri-add-box-line"></i>
+                  <span>Expand</span>
+                </button>
+                <button type="button" class="btn menu-outline-btn menu-tool-btn" id="collapseAllMenuBtn" title="Collapse all levels">
+                  <i class="ri-checkbox-indeterminate-line"></i>
+                  <span>Collapse</span>
+                </button>
               </div>
             </div>
-          </div>
-          <div id="addCustomContainer">
-            <div class="mb-3 required">
-              <label for="addInputName" class="form-label">Name</label>
-              <input type="text" class="form-control" id="addInputName" placeholder="Item name">
+
+            <div class="menu-limit-notice">
+              <i class="ri-information-line"></i>
+              <span>Only the top <strong>7</strong> top-level menus will be displayed on the storefront navigation.</span>
             </div>
-            <div class="mb-3 required">
-              <label for="addInputSlug" class="form-label">Link</label>
-              <input type="text" class="form-control" id="addInputSlug" placeholder="item-link">
+
+            <div class="loading menu-loading-state">
+              <span class="spinner-border spinner-border-sm text-primary" role="status" aria-hidden="true"></span>
+              <span>Loading menu items...</span>
             </div>
-          </div>
-          <div class="mb-3" id="addCategoryContainer" style="display: none;">
-            <label for="parent_id" class="form-label">Parent Category</label>
-            <select name="parent_category" id="parent_category" class="form-select select2">
-              <option value="">None </option>
-              {!! renderCategoryOptions($categories, 0) !!}
-            </select>
-            <div id="parent_id-error-container"></div>
-          </div>
-          <button type="submit" class="btn btn-primary">
-            Add Item
-          </button>
-        </form>
-        <form id="menu-editor" style="display: none;">
-          <h3 class="text-xl font-semibold mb-3">Editing <span id="currentEditName"></span></h3>
-          <div class="mb-3 required">
-            <label for="editInputName" class="form-label">Name</label>
-            <input type="text" class="form-control" id="editInputName" placeholder="Item name" required>
-          </div>
-          <div class="mb-3 required">
-            <label for="editInputSlug" class="form-label">Link</label>
-            <input type="text" class="form-control " id="editInputSlug" placeholder="item-link">
-          </div>
-          <button type="submit" class="btn btn-info">Save</button>
-          <button type="button" class="btn btn-secondary" id="cancelEdit">Cancel</button>
-        </form>
-      </div>
-      <div class="col-lg-8 col-md-12">
-        <h3 class="text-xl font-semibold mb-3">Menu</h3>
-        <div class="loading">Loading menu...</div>
-        <div class="cf nestable-lists">
-          <div class="dd" id="nestable">
-            <ol class="dd-list"></ol>
+
+            <div class="cf nestable-lists">
+              <div class="dd" id="nestable">
+                <ol class="dd-list"></ol>
+              </div>
+            </div>
+
+            <div class="menu-empty-state d-none" id="menuEmptyState">
+              <i class="ri-menu-line"></i>
+              <p class="mb-0">No menu items yet. Add a custom link or category from the left panel.</p>
+            </div>
+
+            <div class="output-container menu-tree-footer">
+              <textarea id="nestable-output" class="form-control" style="display: none"></textarea>
+              <span class="menu-save-hint text-muted small">
+                Remember to click <strong>Save Menu</strong> after rearranging or editing items.
+              </span>
+              <button id="save-menu" class="btn menu-primary-btn">
+                <i class="ri-save-line"></i>
+                <span>Save Menu</span>
+              </button>
+            </div>
           </div>
         </div>
-        <div class="output-container">
-          <textarea id="nestable-output" class="form-control" style="display: none"></textarea>
-          <h4>Only Top 7 Menus will be displayed.</h4>
-          <button id="save-menu" class="btn btn-success">Save Menu</button>
-        </div>
       </div>
-    </div>
-  </x-basic-card>
+    </x-basic-card>
+  </div>
 @endsection
 @section('page-scripts')
   <script src="{{ asset('/public/common/js/custom_input.js?v=' . time()) }}"></script>
@@ -104,9 +178,27 @@
         $('#addInputName, #addInputSlug').prop('disabled', isCategory);
       });
 
-      const updateOutput = () => window.JSON ?
-        $output.val(JSON.stringify($nestable.nestable('serialize'))) :
-        swalNotify('Error', 'JSON not supported', 'error');
+      const refreshMenuSummary = () => {
+        const topCount = $nestable.find('.dd-list').first().children('.dd-item').length;
+        const $badge = $('#menuTopLevelCount');
+        if ($badge.length) {
+          $badge.text(`${topCount} / 7 top-level`);
+          $badge.toggleClass('is-limit', topCount > 7);
+        }
+        const $empty = $('#menuEmptyState');
+        if ($empty.length && !$loading.is(':visible')) {
+          $empty.toggleClass('d-none', topCount > 0);
+        }
+      };
+
+      const updateOutput = () => {
+        if (window.JSON) {
+          $output.val(JSON.stringify($nestable.nestable('serialize')));
+          refreshMenuSummary();
+        } else {
+          swalNotify('Error', 'JSON not supported', 'error');
+        }
+      };
 
       const initNestable = () => {
         $nestable.nestable({
@@ -128,6 +220,7 @@
           console.error('Load failed:', xhr.responseText);
           swalNotify('Error', 'Failed to load menu items', 'error');
           $loading.hide();
+          refreshMenuSummary();
         });
 
       const deleteItem = ownerId => {
@@ -145,6 +238,8 @@
         $editInputSlug.val($target.data('slug'));
         $currentEditName.text($target.data('name'));
         $menuEditor.data('owner-id', ownerId).fadeIn();
+        const editorEl = document.getElementById('menu-editor');
+        if (editorEl) editorEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       };
 
       const editItem = e => {
@@ -219,7 +314,7 @@
         swalNotify('Success', 'Menu item added', 'success');
       };
 
-      const cleanText = text => text.replace(/^(\s| )*-+(\s| )+/, '').replace(/\s*\(.*?\)\s*$/, '').trim();
+      const cleanText = text => text.replace(/^[\s\u00a0]*-+[\s\u00a0]+/, '').replace(/\s*\(.*?\)\s*$/, '').trim();
 
       const isDuplicate = (name, slug) => {
         let isDuplicate = false;
@@ -248,6 +343,8 @@
       });
 
       $('#cancelEdit').on('click', () => $menuEditor.hide() && $menuAdd.show());
+      $('#expandAllMenuBtn').on('click', () => $nestable.nestable('expandAll'));
+      $('#collapseAllMenuBtn').on('click', () => $nestable.nestable('collapseAll'));
       $menuEditor.on('submit', editItem);
       $menuAdd.on('submit', addItem);
       $('#save-menu').on('click', saveMenu);
